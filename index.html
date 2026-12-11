@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>破阵 · Clash of Chess</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">破</span><div><h1>破阵 <span>CLASH OF CHESS</span></h1><p>同机双人 · 无限出兵 · 离线对局</p></div></div>
+    <div class="header-tools"><button id="rules-open" class="quiet">玩法说明</button><button id="undo" class="quiet" disabled>↶ 悔棋</button><button id="new-game" class="quiet">新对局</button></div>
+  </header>
+  <main class="layout">
+    <aside class="supply panel" aria-label="出兵区">
+      <div class="section-heading"><h2>出兵</h2><span class="tag">供应无限</span></div>
+      <p class="hint">选一个兵种，再点己方底边空格。出兵占用本回合。</p>
+      <div id="supply-list" class="supply-list"></div>
+      <div class="supply-foot"><strong>一回合，一个选择</strong><p>部署 1 枚新棋子，或行动 1 枚在场棋子。新兵本回合不能行动。</p></div>
+      <div class="settings">
+        <label><input id="handoff-option" type="checkbox" checked> 回合之间显示换手提示</label>
+        <label><input id="autoflip-option" type="checkbox"> 始终让行动方位于下方</label>
+      </div>
+      <div class="save-tools"><button id="export-save" class="quiet">导出存档</button><button id="import-save" class="quiet">导入存档</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
+      <p id="save-status" class="save-status">对局仅保存在这台电脑</p>
+    </aside>
+
+    <section class="arena" aria-label="对战棋盘">
+      <div id="turn-banner" class="turn-banner blue"><div><span class="turn-dot"></span><strong id="turn-label">蓝方回合</strong><span id="round-label">第 1 轮</span></div><button id="flip" class="quiet" title="旋转棋盘，不改变任何棋子的位置">↕ 翻转棋盘</button></div>
+      <div id="result" class="result" role="status" hidden></div>
+      <div id="base-top" class="base-strip"></div>
+      <div class="board-wrap">
+        <div id="board" class="board" role="grid" aria-label="10乘10棋盘"></div>
+        <div id="handoff" class="handoff" hidden><div class="handoff-card"><span class="overline">轮到另一方行动</span><h2 id="handoff-title">红方回合</h2><p>把鼠标交给对方，或由你继续操作另一方。</p><button id="ready" class="primary">开始红方回合</button></div></div>
+      </div>
+      <div id="base-bottom" class="base-strip"></div>
+      <div class="board-legend"><span><i class="legend-move"></i>可移动</span><span><i class="legend-attack"></i>可攻击</span><span><i class="legend-deploy"></i>可部署</span><span><i class="legend-health"></i>黑格＝已掉血</span></div>
+      <p id="instruction" class="instruction" aria-live="polite">从左侧选择兵种，在蓝方底边出兵。</p>
+      <div class="arena-footer"><span id="hover-preview">也可以点击在场棋子查看。</span><button id="pass" class="quiet">跳过回合</button></div>
+    </section>
+
+    <aside class="details-column">
+      <section class="panel inspector" aria-label="棋子操作">
+        <div class="section-heading"><h2>行动面板</h2><span id="preview-badge" class="tag" hidden>尚未结算</span></div>
+        <div id="piece-details" class="piece-details"></div>
+        <div id="active-controls" hidden>
+          <button id="skill" class="skill-button" aria-pressed="false"></button>
+          <p id="skill-help" class="hint"></p>
+          <div class="mode-buttons"><button id="move-mode" aria-pressed="true">选择移动</button><button id="attack-mode" aria-pressed="false">选择攻击</button></div>
+          <button id="siege" class="siege-button" disabled>攻城</button>
+          <button id="finish" class="primary wide">结束本次行动</button>
+          <div class="draft-tools"><button id="rewind" class="quiet">重走路线</button><button id="cancel" class="quiet">取消选择</button></div>
+          <p class="hint tiny">移动和扣血先预演；攻击、攻城或结束行动时才确认并换手。</p>
+        </div>
+      </section>
+      <section class="panel journal"><div class="section-heading"><h2>对局记录</h2><span class="tag" id="piece-count">场上 0 枚</span></div><ol id="log"></ol></section>
+    </aside>
+  </main>
+  <footer class="footer">规则 v0.2 · 普攻伤害＝行动力−移动格数 · 本地运行，不发送对局数据</footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="rules-dialog" class="modal rules-modal"><form method="dialog"><button class="close" aria-label="关闭玩法说明">×</button></form><span class="overline">HOW TO PLAY</span><h2>用走位争取突破，用生命换一次机会。</h2>
+    <div class="rule-grid"><div><h3>目标</h3><p>双方基地各 10 血。棋子从己方底边部署，可以在全棋盘行走。站上敌方底边后，用剩余行动力攻城，随后离场。基地归零的一方失败。</p></div><div><h3>每回合二选一</h3><p>从无限供应中部署 1 枚满血棋子，或激活 1 枚在场棋子。没有库存、金币或稀有兵种限制。出兵后立即换手。</p></div><div><h3>移动与攻击</h3><p>只能上下左右移动，可转弯，不能穿过任何棋子。先移动，再攻击一次；普通攻击伤害等于剩余行动力。射程沿直线计算，任何棋子都会挡住射线，无默认反击。</p></div><div><h3>技能与生命</h3><p>行动开始前选择技能，支付 1 血；至少有 2 血才能用。技能攻击至少留 1 行动力。所有技能模式都不能攻城。分隔图形每个白格代表 1 血，黑格代表已损失的血。</p></div></div>
+    <div id="rules-units" class="rules-table"></div>
+    <h3>几个容易弄混的地方</h3><ul><li>刚好用完行动力抵达底边：可以停留，但本次不能攻城。</li><li>法师爆炎可以选空格为中心，不能隔着棋子或以友军为中心；十字范围内只伤敌棋，不伤基地。</li><li>盾牌壁垒不叠加，最多减伤 2；己方下回合开始时到期。群伤同时计算，按受击前的壁垒状态结算。</li><li>同一局面出现 3 次判和；棋子编号不影响重复判定。</li><li>可在换手提示中悔棋；自动保存只记录已经确认的回合。刷新会清空悔棋历史。</li></ul>
+    <p class="hint">这是一套待实战验证的试玩数值。操作问题可以悔棋；局面本身不会随机命中或自动反击。</p>
+    <form method="dialog"><button class="primary">明白了，开始下棋</button></form>
+  </dialog>
+  <dialog id="new-dialog" class="modal"><form method="dialog"><button class="close" aria-label="取消新对局">×</button></form><span class="overline">NEW GAME</span><h2>开始一盘新棋</h2><p>会替换当前棋盘；需要保留时请先导出存档。</p><label for="first-player">选择先手</label><select id="first-player"><option value="blue">蓝方先手</option><option value="red">红方先手</option><option value="random">随机先手</option></select><button id="confirm-new" class="primary wide">开始新对局</button></dialog>
+  <noscript>请开启浏览器 JavaScript 才能运行本地游戏。游戏不需要互联网连接。</noscript>
+  <script src="src/engine.js"></script>
+  <script src="src/pieces.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
