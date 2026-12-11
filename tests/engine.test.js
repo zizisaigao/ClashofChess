@@ -83,12 +83,13 @@ test('knight dash travels six squares but cannot attack or siege', () => {
   assert.equal(E.targets(E.prepare(s, 1, [], true)).length, 0);
   const next = activate(s, 1, path, true); assert.equal(next.pieces[0].y, 9); assert.equal(next.pieces[0].hp, 1); assert.equal(next.bases.red, 10);
 });
-test('archer ordinary range four and skill range six with one bonus damage', () => {
+test('archer ordinary range three and skill range five with one bonus damage', () => {
   const s = board([['archer', 'blue', 0, 0], ['mage', 'red', 5, 0]]);
   assert.equal(E.attackInfo(E.prepare(s, 1), 5, 0), null);
   assert.equal(E.attackInfo(E.prepare(s, 1, [], true), 5, 0).raw, 3);
-  s.pieces[1].x = 6; assert.equal(E.attackInfo(E.prepare(s, 1, [], true), 6, 0).raw, 3);
-  s.pieces[1].x = 7; assert.equal(E.attackInfo(E.prepare(s, 1, [], true), 7, 0), null);
+  s.pieces[1].x = 6; assert.equal(E.attackInfo(E.prepare(s, 1, [], true), 6, 0), null);
+  s.pieces[1].x = 3; assert.equal(E.attackInfo(E.prepare(s, 1), 3, 0).raw, 2);
+  s.pieces[1].x = 4; assert.equal(E.attackInfo(E.prepare(s, 1), 4, 0), null);
   s.pieces[1].x = 5;
   const next = activate(s, 1, [], true, attack(5, 0)); assert.equal(next.pieces.length, 1); assert.equal(next.pieces[0].hp, 1);
 });
@@ -242,11 +243,11 @@ test('partial-turn saves preserve spent and newly deployed units after reload', 
   assert.throws(() => E.apply(restored, { kind: 'deploy', type: 'mage', x: 5 }), /已经出兵/);
   assert.equal(E.canActivate(restored, 2), true);
 });
-test('legacy saves retain board and current player and start a fresh v0.4 turn', () => {
+test('legacy saves retain board and current player and start a fresh v0.4.1 turn', () => {
   const old = board([['shield', 'blue', 0, 0, 3, true], ['soldier', 'red', 0, 9]], 'red');
   old.version = 1; old.rules = 'v0.2'; delete old.turnState;
   const upgraded = E.validateState(old);
-  assert.equal(upgraded.version, 3); assert.equal(upgraded.rules, 'v0.4');
+  assert.equal(upgraded.version, 3); assert.equal(upgraded.rules, 'v0.4.1');
   assert.deepEqual(upgraded.pieces, old.pieces); assert.equal(upgraded.turn, 'red');
   assert.equal(E.canActivate(upgraded, 2), true);
   assert.deepEqual(upgraded.repetitions, { [E.positionKey(upgraded)]: 1 });

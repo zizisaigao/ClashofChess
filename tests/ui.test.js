@@ -81,6 +81,21 @@ test('UI movement and skill previews are cancellable and only confirmed actions 
   assert.equal(h.saved().pieces[0].y, 5); assert.equal(h.saved().pieces[0].hp, 1); assert.equal(h.saved().turn, 'blue');
   h.get('undo').click(); assert.equal(h.saved().pieces[0].y, 0); assert.equal(h.saved().pieces[0].hp, 2);
 });
+test('UI archer shows range three or five and highlights only targets within that range', () => {
+  for (const gap of [3, 4, 5, 6]) {
+    const h = mount(fixture([['archer', 'blue', 0, 0], ['mage', 'red', 0, gap]]));
+    h.cell(0, 0).click();
+    assert.ok(h.get('piece-details').innerHTML.includes('<b>3</b>射程'));
+    assert.equal(h.cell(0, gap).classList.contains('targetable'), gap <= 3);
+    h.get('skill').click();
+    assert.ok(h.get('piece-details').innerHTML.includes('<b>5</b>射程'));
+    assert.equal(h.cell(0, gap).classList.contains('targetable'), gap <= 5);
+    if (gap <= 5) {
+      h.cell(0, gap).fire('mouseenter');
+      assert.ok(h.get('hover-preview').textContent.includes('共 3 伤害'));
+    }
+  }
+});
 test('UI clicking enemy target commits damage and removes a defeated piece', () => {
   const h = mount(fixture([['archer', 'blue', 0, 0], ['mage', 'red', 0, 3]]));
   h.cell(0, 0).click(); assert.equal(h.cell(0, 3).classList.contains('targetable'), true); h.cell(0, 3).click();

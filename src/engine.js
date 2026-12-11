@@ -11,7 +11,7 @@
     shield: Object.freeze({ name: '盾牌', hp: 4, ap: 2, range: 1, skill: '壁垒', description: '可移动，不攻击；保护自己和相邻友军，减伤 1，持续到己方下回合开始。' }),
     soldier: Object.freeze({ name: '士兵', hp: 2, ap: 3, range: 2, skill: '突刺', description: '射程 2，本次攻击伤害等于剩余行动力 +2。' }),
     knight: Object.freeze({ name: '骑士', hp: 2, ap: 4, range: 1, skill: '疾驰', description: '本次最多移动 6 格，不能攻击棋子或基地。' }),
-    archer: Object.freeze({ name: '弓箭手', hp: 2, ap: 2, range: 4, skill: '狙击', description: '本次射程提高到 6，伤害为剩余行动力 +1。' }),
+    archer: Object.freeze({ name: '弓箭手', hp: 2, ap: 2, range: 3, skill: '狙击', description: '本次射程提高到 5，伤害为剩余行动力 +1。' }),
     mage: Object.freeze({ name: '法师', hp: 2, ap: 2, range: 2, skill: '爆炎', description: '中心敌棋受 2 伤害，上下左右相邻敌棋各受 1 伤害，不误伤友军。' })
   });
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -35,7 +35,7 @@
   }
   function createGame(first = 'blue') {
     assert(first === 'blue' || first === 'red', '先手必须是红方或蓝方');
-    const state = { version: 3, rules: 'v0.4', turn: first, ply: 1, nextId: 1, turnState: freshTurn(), bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
+    const state = { version: 3, rules: 'v0.4.1', turn: first, ply: 1, nextId: 1, turnState: freshTurn(), bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
     state.repetitions[positionKey(state)] = 1;
     return state;
   }
@@ -96,7 +96,7 @@
   function attackInfo(prepared, x, y) {
     const { state, piece, remaining, skill } = prepared;
     if (remaining < 1 || (skill && ['shield', 'knight'].includes(piece.type))) return null;
-    const range = skill && piece.type === 'archer' ? 6 : UNITS[piece.type].range;
+    const range = skill && piece.type === 'archer' ? 5 : UNITS[piece.type].range;
     if (!visible(state, piece, x, y, range)) return null;
     const target = at(state, x, y);
     const blast = skill && piece.type === 'mage';
@@ -183,7 +183,8 @@
   function validateState(input) {
     const legacy = input && input.version === 1 && input.rules === 'v0.2';
     const previous = legacy || input && input.version === 2 && input.rules === 'v0.3';
-    assert(input && (previous || input.version === 3 && input.rules === 'v0.4'), '存档版本不匹配');
+    const rangeUpdate = input && input.version === 3 && input.rules === 'v0.4';
+    assert(input && (previous || rangeUpdate || input.version === 3 && input.rules === 'v0.4.1'), '存档版本不匹配');
     assert(input.turn === 'blue' || input.turn === 'red', '存档行动方无效');
     assert(Number.isSafeInteger(input.ply) && input.ply > 0, '存档回合无效');
     assert(Number.isSafeInteger(input.nextId) && input.nextId > 0, '存档棋子编号无效');
@@ -219,10 +220,11 @@
       assert(e && Number.isSafeInteger(e.ply) && ['blue', 'red'].includes(e.side) && typeof e.text === 'string' && e.text.length <= 500, '存档日志无效');
       return { ply: e.ply, side: e.side, text: e.text };
     });
-    const state = { version: 3, rules: 'v0.4', turn: input.turn, ply: input.ply, nextId: input.nextId, turnState: { deployedId: turnState.deployedId, actedIds: [...turnState.actedIds] }, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
-    if (previous) {
-      state.repetitions = { [positionKey(state)]: 1 };
-      recordAction(state, legacy ? '旧存档升级至 v0.4：骑士血量上限 2；开始新规则回合，旧棋各可行动一次' : '存档升级至 v0.4：骑士血量上限 2，保留本回合出兵与行动记录');
+    const state = { version: 3, rules: 'v0.4.1', turn: input.turn, ply: input.ply, nextId: input.nextId, turnState: { deployedId: turnState.deployedId, actedIds: [...turnState.actedIds] }, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
+    if (previous || rangeUpdate) {
+      const midTurn = state.turnState.deployedId !== null || state.turnState.actedIds.length > 0;
+      state.repetitions = midTurn ? {} : { [positionKey(state)]: 1 };
+      recordAction(state, rangeUpdate ? '存档升级至 v0.4.1：弓箭手射程 3、狙击射程 5，保留本回合出兵与行动记录' : legacy ? '旧存档升级至 v0.4.1：骑士血量上限 2；开始新规则回合，旧棋各可行动一次' : '存档升级至 v0.4.1：骑士血量上限 2，保留本回合出兵与行动记录');
     }
     return state;
   }

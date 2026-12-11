@@ -18,4 +18,6 @@ const lightCavalry = structuredClone(fastInfantry);
 lightCavalry.id = 'candidate-E'; lightCavalry.units.soldier = { hp: 2, ap: 3, range: 2 }; lightCavalry.thrust = 2;
 const focusedBlast = structuredClone(lightCavalry);
 focusedBlast.id = 'v0.4'; focusedBlast.blastSplash = 1;
-module.exports = { baseline, candidate, slowInfantry, spearInfantry, fastInfantry, lightCavalry, focusedBlast };
+const shortBow = structuredClone(focusedBlast);
+shortBow.id = 'v0.4.1'; shortBow.units.archer.range = 3; shortBow.snipeRange = 5;
+module.exports = { baseline, candidate, slowInfantry, spearInfantry, fastInfantry, lightCavalry, focusedBlast, shortBow };

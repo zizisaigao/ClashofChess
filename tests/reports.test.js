@@ -5,7 +5,7 @@ const E = require('../src/engine'), P = require('../src/pieces');
 const docs = path.join(__dirname, '../docs');
 test('every recorded duel sweep is complete with internally consistent position counts', () => {
   const files = fs.readdirSync(docs).filter(f => /^balance-/.test(f) && f.endsWith('.json') && f !== 'balance-scenarios.json');
-  assert.equal(files.length, 9);
+  assert.equal(files.length, 11);
   for (const file of files) {
     const data = JSON.parse(fs.readFileSync(path.join(docs, file), 'utf8')); assert.equal(data.pairs.length, 10);
     for (const pair of data.pairs) {
@@ -20,7 +20,7 @@ test('offline balance report executes and profile/distance controls update all t
   const html = fs.readFileSync(path.join(docs, 'balance.html'), 'utf8');
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1], elements = new Map();
   for (const id of ['profile', 'scope', 'selected-title', 'matchups', 'scope-note', 'params']) elements.set(id, { value: '', innerHTML: '', textContent: '', handlers: {}, addEventListener(name, fn) { this.handlers[name] = fn; } });
-  elements.get('profile').value = 'focusedBlast'; elements.get('scope').value = 'all';
+  elements.get('profile').value = 'shortBow'; elements.get('scope').value = 'all';
   vm.runInNewContext(script, { document: { getElementById: id => elements.get(id) } });
   assert.equal((elements.get('matchups').innerHTML.match(/<tr>/g) || []).length, 10);
   assert.ok(elements.get('scope-note').textContent.includes('19,800'));
