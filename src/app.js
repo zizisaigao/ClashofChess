@@ -21,14 +21,16 @@
       if (!raw) return;
       const data = JSON.parse(raw); game = E.validateState(data.game);
       if (data.settings) settings = { handoff: data.settings.handoff !== false, autoflip: data.settings.autoflip === true };
-      if (game.ply > 1) toast('已恢复这台电脑上的上次对局');
+      if (data.game.version === 1) toast('已升级旧存档：每回合可出兵 1 枚，并让所有原有己方棋子各行动一次');
+      else if (game.ply > 1 || game.pieces.length) toast('已恢复对局，包括本回合的出兵和行动记录');
     } catch (_) { toast('上次存档无法读取，已开启空棋盘；可以手动导入有效存档。'); }
   }
   function commit(action) {
     try {
       const next = E.apply(game, action);
+      const changedTurn = next.turn !== game.turn;
       history.push(game); if (history.length > 100) history.shift();
-      game = next; resetDraft(); handoff = settings.handoff && !game.outcome;
+      game = next; resetDraft(); handoff = changedTurn && settings.handoff && !game.outcome;
       if (settings.autoflip) flipped = game.turn === 'red';
       save(); render();
       if (handoff) $('ready').focus({ preventScroll: true });
@@ -41,7 +43,7 @@
   function prepare() { return draft ? E.prepare(game, draft.id, draft.path, draft.skill) : null; }
   function selectPiece(piece) {
     deploying = null; inspected = piece.id; mode = 'move';
-    draft = piece.side === game.turn && !game.outcome ? { id: piece.id, path: [], skill: false } : null;
+    draft = E.canActivate(game, piece.id) ? { id: piece.id, path: [], skill: false } : null;
     render();
   }
   function handleCell(x, y) {
@@ -72,7 +74,7 @@
     for (const [type, unit] of Object.entries(E.UNITS)) {
       const button = document.createElement('button');
       button.className = 'supply-unit' + (deploying === type ? ' selected' : '');
-      button.disabled = !!game.outcome || handoff;
+      button.disabled = !!game.outcome || handoff || game.turnState.deployedId !== null;
       button.setAttribute('aria-label', `部署${unit.name}，血量${unit.hp}，行动力${unit.ap}，射程${unit.range}，供应无限`);
       button.setAttribute('aria-pressed', String(deploying === type));
       button.innerHTML = `${P.svg(type, unit.hp, game.turn)}<span><strong>${unit.name}</strong><small>血 ${unit.hp} · 行动 ${unit.ap} · 射程 ${unit.range}</small></span><span class="infinity" aria-hidden="true">∞</span>`;
@@ -100,6 +102,12 @@
       cell.tabIndex = focusCell.x === x && focusCell.y === y ? 0 : -1;
       cell.setAttribute('role', 'gridcell');
       let label = E.coord(x, y) + (piece ? `，${E.label(piece.side)}${E.UNITS[piece.type].name}，${piece.hp}血${piece.guard ? '，壁垒保护中' : ''}` : '，空格');
+      let activity = '';
+      if (piece && piece.side === game.turn && !game.outcome) {
+        activity = piece.id === game.turnState.deployedId ? '新兵' : E.canActivate(game, piece.id) ? '可动' : '已动';
+        label += `，${activity}${activity === '新兵' ? '，己方下回合可行动' : ''}`;
+        cell.classList.add(activity === '可动' ? 'unit-ready' : 'unit-spent');
+      }
       if (!handoff && !game.outcome) {
         if (deploying && y === E.HOME[game.turn] && !piece) { cell.classList.add('deployable'); label += '，可部署'; }
         if (ready && piece && piece.id === ready.piece.id) cell.classList.add('selected');
@@ -108,7 +116,7 @@
       }
       if (route.has(key)) cell.classList.add('route');
       cell.setAttribute('aria-label', label); cell.title = label;
-      cell.innerHTML = `<span class="cell-coordinate" aria-hidden="true">${E.coord(x, y)}</span>${piece ? P.svg(piece.type, piece.hp, piece.side) : ''}${route.has(key) ? `<span class="route-step" aria-hidden="true">${route.get(key)}</span>` : ''}${piece && piece.guard ? '<span class="ward-badge">护</span>' : ''}`;
+      cell.innerHTML = `<span class="cell-coordinate" aria-hidden="true">${E.coord(x, y)}</span>${piece ? P.svg(piece.type, piece.hp, piece.side) : ''}${route.has(key) ? `<span class="route-step" aria-hidden="true">${route.get(key)}</span>` : ''}${piece && piece.guard ? '<span class="ward-badge">护</span>' : ''}${activity ? `<span class="activity-badge" aria-hidden="true">${activity}</span>` : ''}`;
       cell.addEventListener('click', () => handleCell(x, y));
       cell.addEventListener('mouseenter', () => {
         if (handoff) return;
@@ -134,7 +142,10 @@
     }
     const unit = E.UNITS[piece.type], range = ready && ready.skill && piece.type === 'archer' ? 5 : unit.range;
     $('piece-details').innerHTML = `<div class="piece-summary">${P.svg(piece.type, piece.hp, piece.side)}<div><strong>${unit.name}</strong><p>${E.label(piece.side)} · ${E.coord(piece.x, piece.y)}${piece.guard ? ' · 壁垒生效中' : ''}</p></div></div><div class="piece-stats"><span><b>${piece.hp}<small>/${unit.hp}</small></b>剩余血量</span><span><b>${ready ? ready.remaining : unit.ap}</b>${ready ? '剩余行动力' : '行动力'}</span><span><b>${range}</b>射程</span></div>${!ready ? `<p class="hint">${unit.skill}：${unit.description}</p>` : ''}`;
-    if (!ready) return;
+    if (!ready) {
+      if (piece.side === game.turn && !game.outcome) $('piece-details').innerHTML += `<p class="activity-note">${piece.id === game.turnState.deployedId ? '这是本回合的新兵，己方下回合才能行动。' : '这枚棋子本回合已经行动，己方下回合恢复行动力。'}请选择其他可动棋子，或结束回合。</p>`;
+      return;
+    }
     const original = game.pieces.find(p => p.id === piece.id);
     $('skill').textContent = `${ready.skill ? '✓ ' : ''}${unit.skill} · 消耗 1 血`;
     $('skill').setAttribute('aria-pressed', String(ready.skill));
@@ -154,16 +165,21 @@
     if (!game.log.length) { const p = document.createElement('p'); p.className = 'no-log'; p.textContent = '第一枚棋子，将从底边出发。'; $('log').append(p); }
     game.log.slice(-16).reverse().forEach(event => {
       const li = document.createElement('li'), tag = document.createElement('span'); tag.className = event.side;
-      tag.textContent = `第 ${event.ply} 手 · ${E.label(event.side)}`; li.append(tag, document.createTextNode(event.text)); $('log').append(li);
+      tag.textContent = `回合 ${event.ply} · ${E.label(event.side)}`; li.append(tag, document.createTextNode(event.text)); $('log').append(li);
     });
     $('piece-count').textContent = `场上 ${game.pieces.length} 枚`;
   }
   function render() {
     const ready = prepare();
+    const readyCount = game.pieces.filter(p => E.canActivate(game, p.id)).length;
+    const deployed = game.turnState.deployedId !== null;
     document.body.dataset.turn = game.turn;
     $('turn-banner').className = `turn-banner ${game.turn}`;
     $('turn-label').textContent = game.outcome ? '对局结束' : `${E.label(game.turn)}回合`;
-    $('round-label').textContent = `第 ${Math.ceil(game.ply / 2)} 轮 · 第 ${game.ply} 手`;
+    $('round-label').textContent = `第 ${Math.ceil(game.ply / 2)} 轮 · 回合 ${game.ply}`;
+    $('turn-progress').textContent = game.outcome ? '对局已结束' : `本回合出兵 ${deployed ? 1 : 0}/1 · 还有 ${readyCount} 枚棋子可行动`;
+    $('supply-status').textContent = deployed ? '本回合已出兵；下回合恢复名额。' : '本回合还可出兵 1 枚。也可以不出兵。';
+    $('pass').textContent = '结束回合';
     $('handoff').hidden = !handoff;
     $('handoff-title').textContent = `${E.label(game.turn)}回合`;
     $('handoff-title').style.color = game.turn === 'blue' ? 'var(--blue)' : 'var(--red)';
@@ -174,7 +190,7 @@
     if (game.outcome) $('result').textContent = game.outcome.winner ? `${E.label(game.outcome.winner)}获胜！对方基地已归零。` : '和棋 · 同一局面已出现三次。';
     baseStrip('base-top', flipped ? 'blue' : 'red'); baseStrip('base-bottom', flipped ? 'red' : 'blue');
     renderSupply(); renderBoard(ready); renderInspector(ready); renderLog();
-    $('instruction').textContent = game.outcome ? '本局已结束。可以悔棋、查看棋子，或开始新对局。' : handoff ? `等待${E.label(game.turn)}开始回合。` : deploying ? `部署${E.UNITS[deploying].name}：点击${E.label(game.turn)}底边绿色边框内的空格。` : ready ? `${ready.skill ? '技能' : '普通'}行动预演 · 已移动 ${draft.path.length} 格 · 剩余 ${ready.remaining} 行动力。${mode === 'attack' ? '点击红框目标确认攻击。' : '点绿点移动，点红框敌棋攻击，或结束本次行动。'}` : `轮到${E.label(game.turn)}：选择兵种出兵，或点击一枚己方棋子行动。`;
+    $('instruction').textContent = game.outcome ? '本局已结束。可以悔棋、查看棋子，或开始新对局。' : handoff ? `等待${E.label(game.turn)}开始回合。` : deploying ? `部署${E.UNITS[deploying].name}：点击${E.label(game.turn)}底边绿色边框内的空格，新兵下回合可动。` : ready ? `${ready.skill ? '技能' : '普通'}行动预演 · 已移动 ${draft.path.length} 格 · 剩余 ${ready.remaining} 行动力。${mode === 'attack' ? '点击红框目标确认攻击。' : '点绿点移动，点红框敌棋攻击，或结束本次行动。'}` : `轮到${E.label(game.turn)}：${deployed ? '已出兵' : '还可出兵 1 枚'}，${readyCount ? `还有 ${readyCount} 枚棋子可行动` : '没有尚可行动的棋子'}。操作完成后点击“结束回合”。`;
     $('hover-preview').textContent = ready ? '攻击前可以检查伤害；移动路线尚未提交。' : '白色血格保留生命，黑色血格表示受伤。';
   }
   $('ready').addEventListener('click', () => { handoff = false; render(); });
@@ -186,8 +202,12 @@
   $('siege').addEventListener('click', () => complete('siege'));
   $('rewind').addEventListener('click', () => { if (draft) { draft.path = []; render(); } });
   $('cancel').addEventListener('click', () => { resetDraft(); render(); });
-  $('pass').addEventListener('click', () => { if (confirm('确定跳过本回合？未确认的移动和技能会取消。')) commit({ kind: 'pass' }); });
-  $('undo').addEventListener('click', () => { if (!history.length) return; game = history.pop(); resetDraft(); handoff = false; if (settings.autoflip) flipped = game.turn === 'red'; save(); render(); toast('已撤回上一手'); });
+  $('pass').addEventListener('click', () => {
+    if (handoff || game.outcome) return;
+    if (draft && (draft.path.length || draft.skill) && !confirm('当前移动或技能还没有确认，结束回合会取消这次预演。确定结束？')) return;
+    commit({ kind: 'endTurn' });
+  });
+  $('undo').addEventListener('click', () => { if (!history.length) return; game = history.pop(); resetDraft(); handoff = false; if (settings.autoflip) flipped = game.turn === 'red'; save(); render(); toast('已撤回上一步操作'); });
   $('handoff-option').addEventListener('change', event => { settings.handoff = event.target.checked; if (!settings.handoff) handoff = false; save(); render(); });
   $('autoflip-option').addEventListener('change', event => { settings.autoflip = event.target.checked; if (settings.autoflip) flipped = game.turn === 'red'; save(); render(); });
   $('rules-open').addEventListener('click', () => $('rules-dialog').showModal());
@@ -210,7 +230,7 @@
       const data = JSON.parse(await file.text());
       if (data.application !== 'ClashofChess' || data.version !== 1) throw new Error('这不是兼容的破阵存档');
       const imported = E.validateState(data.game);
-      if (game.ply > 1 && !confirm('导入存档并替换当前棋盘？可以用悔棋撤回这次导入。')) return;
+      if ((game.ply > 1 || game.pieces.length) && !confirm('导入存档并替换当前棋盘？可以用悔棋撤回这次导入。')) return;
       history.push(game); if (history.length > 100) history.shift(); game = imported; resetDraft(); handoff = false;
       if (settings.autoflip) flipped = game.turn === 'red'; save(); render(); toast('存档已导入');
     } catch (error) { toast(`导入失败：${error.message}`); }

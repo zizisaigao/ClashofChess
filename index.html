@@ -17,9 +17,9 @@
   <main class="layout">
     <aside class="supply panel" aria-label="出兵区">
       <div class="section-heading"><h2>出兵</h2><span class="tag">供应无限</span></div>
-      <p class="hint">选一个兵种，再点己方底边空格。出兵占用本回合。</p>
+      <p id="supply-status" class="hint">本回合还可出兵 1 枚。也可以不出兵。</p>
       <div id="supply-list" class="supply-list"></div>
-      <div class="supply-foot"><strong>一回合，一个选择</strong><p>部署 1 枚新棋子，或行动 1 枚在场棋子。新兵本回合不能行动。</p></div>
+      <div class="supply-foot"><strong>出兵至多 1 枚，老兵各动一次</strong><p>本回合开始前已在场的己方棋子，每枚都能行动一次。出兵与各棋子行动的顺序自由；新兵下回合可动。</p></div>
       <div class="settings">
         <label><input id="handoff-option" type="checkbox" checked> 回合之间显示换手提示</label>
         <label><input id="autoflip-option" type="checkbox"> 始终让行动方位于下方</label>
@@ -30,6 +30,7 @@
 
     <section class="arena" aria-label="对战棋盘">
       <div id="turn-banner" class="turn-banner blue"><div><span class="turn-dot"></span><strong id="turn-label">蓝方回合</strong><span id="round-label">第 1 轮</span></div><button id="flip" class="quiet" title="旋转棋盘，不改变任何棋子的位置">↕ 翻转棋盘</button></div>
+      <p id="turn-progress" class="turn-progress" aria-live="polite">本回合出兵 0/1 · 还有 0 枚棋子可行动</p>
       <div id="result" class="result" role="status" hidden></div>
       <div id="base-top" class="base-strip"></div>
       <div class="board-wrap">
@@ -39,7 +40,7 @@
       <div id="base-bottom" class="base-strip"></div>
       <div class="board-legend"><span><i class="legend-move"></i>可移动</span><span><i class="legend-attack"></i>可攻击</span><span><i class="legend-deploy"></i>可部署</span><span><i class="legend-health"></i>黑格＝已掉血</span></div>
       <p id="instruction" class="instruction" aria-live="polite">从左侧选择兵种，在蓝方底边出兵。</p>
-      <div class="arena-footer"><span id="hover-preview">也可以点击在场棋子查看。</span><button id="pass" class="quiet">跳过回合</button></div>
+      <div class="arena-footer"><span id="hover-preview">也可以点击在场棋子查看。</span><button id="pass" class="primary">结束回合</button></div>
     </section>
 
     <aside class="details-column">
@@ -53,19 +54,19 @@
           <button id="siege" class="siege-button" disabled>攻城</button>
           <button id="finish" class="primary wide">结束本次行动</button>
           <div class="draft-tools"><button id="rewind" class="quiet">重走路线</button><button id="cancel" class="quiet">取消选择</button></div>
-          <p class="hint tiny">移动和扣血先预演；攻击、攻城或结束行动时才确认并换手。</p>
+          <p class="hint tiny">移动和扣血先预演；攻击、攻城或结束行动时只结算这枚棋子。继续操作其他棋子，点击“结束回合”才换手。</p>
         </div>
       </section>
       <section class="panel journal"><div class="section-heading"><h2>对局记录</h2><span class="tag" id="piece-count">场上 0 枚</span></div><ol id="log"></ol></section>
     </aside>
   </main>
-  <footer class="footer">规则 v0.2 · 普攻伤害＝行动力−移动格数 · 本地运行，不发送对局数据</footer>
+  <footer class="footer">规则 v0.3 · 每回合至多出兵 1 枚，原有棋子各行动一次 · 本地运行，不发送对局数据</footer>
   <div id="toast" class="toast" role="status" hidden></div>
 
   <dialog id="rules-dialog" class="modal rules-modal"><form method="dialog"><button class="close" aria-label="关闭玩法说明">×</button></form><span class="overline">HOW TO PLAY</span><h2>用走位争取突破，用生命换一次机会。</h2>
-    <div class="rule-grid"><div><h3>目标</h3><p>双方基地各 10 血。棋子从己方底边部署，可以在全棋盘行走。站上敌方底边后，用剩余行动力攻城，随后离场。基地归零的一方失败。</p></div><div><h3>每回合二选一</h3><p>从无限供应中部署 1 枚满血棋子，或激活 1 枚在场棋子。没有库存、金币或稀有兵种限制。出兵后立即换手。</p></div><div><h3>移动与攻击</h3><p>只能上下左右移动，可转弯，不能穿过任何棋子。先移动，再攻击一次；普通攻击伤害等于剩余行动力。射程沿直线计算，任何棋子都会挡住射线，无默认反击。</p></div><div><h3>技能与生命</h3><p>行动开始前选择技能，支付 1 血；至少有 2 血才能用。技能攻击至少留 1 行动力。所有技能模式都不能攻城。分隔图形每个白格代表 1 血，黑格代表已损失的血。</p></div></div>
+    <div class="rule-grid"><div><h3>目标</h3><p>双方基地各 10 血。棋子从己方底边部署，可以在全棋盘行走。站上敌方底边后，用剩余行动力攻城，随后离场。基地归零的一方失败。</p></div><div><h3>出兵一次，全军行动</h3><p>每回合至多部署 1 枚满血棋子，同时本回合开始前已在场的每枚己方棋子各可行动一次。出兵与行动顺序自由，也可放弃其中任意操作。新兵下回合才能动；点击“结束回合”才换手。</p></div><div><h3>移动与攻击</h3><p>每枚棋子独立计算行动力，己方新回合恢复。只能上下左右移动，可转弯，不能穿过任何棋子。先移动，再攻击一次；普攻伤害等于剩余行动力。射程沿直线计算，任何棋子都会挡住射线，无默认反击。</p></div><div><h3>技能与生命</h3><p>行动开始前选择技能，支付 1 血；至少有 2 血才能用。技能攻击至少留 1 行动力。所有技能模式都不能攻城。分隔图形每个白格代表 1 血，黑格代表已损失的血。</p></div></div>
     <div id="rules-units" class="rules-table"></div>
-    <h3>几个容易弄混的地方</h3><ul><li>刚好用完行动力抵达底边：可以停留，但本次不能攻城。</li><li>法师爆炎可以选空格为中心，不能隔着棋子或以友军为中心；十字范围内只伤敌棋，不伤基地。</li><li>盾牌壁垒不叠加，最多减伤 2；己方下回合开始时到期。群伤同时计算，按受击前的壁垒状态结算。</li><li>同一局面出现 3 次判和；棋子编号不影响重复判定。</li><li>可在换手提示中悔棋；自动保存只记录已经确认的回合。刷新会清空悔棋历史。</li></ul>
+    <h3>几个容易弄混的地方</h3><ul><li>“结束本次行动”只结束这枚棋子的行动，不能再次选择它行动；“结束回合”才交给对方。可以让部分棋子留在原地。</li><li>刚好用完行动力抵达底边：可以停留，但本次不能攻城。</li><li>法师爆炎可以选空格为中心，不能隔着棋子或以友军为中心；十字范围内只伤敌棋，不伤基地。</li><li>盾牌壁垒不叠加，最多减伤 2；覆盖本回合余下时间和整个敌方回合，己方下回合开始时到期。群伤同时计算，按受击前的壁垒状态结算。</li><li>只在回合开始时检查同一局面是否出现 3 次；棋子编号不影响判定。</li><li>悔棋逐步撤销出兵、棋子行动或结束回合。存档保留本回合已出兵、已行动的记录；刷新不会恢复用掉的次数，但会清空悔棋历史。</li></ul>
     <p class="hint">这是一套待实战验证的试玩数值。操作问题可以悔棋；局面本身不会随机命中或自动反击。</p>
     <form method="dialog"><button class="primary">明白了，开始下棋</button></form>
   </dialog>

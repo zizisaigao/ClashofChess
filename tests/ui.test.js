@@ -55,12 +55,21 @@ function fixture(pieces, turn = 'blue') {
 test('UI boots, renders 100 cells and five unlimited supplies', () => {
   const h = mount(); assert.equal(h.get('board').children.length, 100); assert.equal(h.get('supply-list').children.length, 5); assert.equal(h.saved().turn, 'blue');
 });
-test('UI deployment, handoff and undo execute real turn transitions', () => {
+test('UI deployment uses one allowance and only end-turn opens handoff', () => {
   const h = mount(); h.supply('knight').click(); h.cell(0, 0).click();
-  assert.equal(h.saved().pieces.length, 1); assert.equal(h.saved().turn, 'red'); assert.equal(h.get('handoff').hidden, false);
+  assert.equal(h.saved().pieces.length, 1); assert.equal(h.saved().turn, 'blue');
+  assert.equal(h.get('handoff').hidden, true); assert.equal(h.supply('mage').disabled, true);
+  assert.ok(h.get('turn-progress').textContent.includes('1/1'));
+  h.cell(0, 0).click(); assert.equal(h.get('active-controls').hidden, true);
+  assert.ok(h.get('piece-details').innerHTML.includes('新兵'));
+  h.get('pass').click(); assert.equal(h.saved().turn, 'red'); assert.equal(h.get('handoff').hidden, false);
   h.cell(1, 9).click(); assert.equal(h.saved().pieces.length, 1);
-  h.get('ready').click(); h.supply('mage').click(); h.cell(1, 9).click(); assert.equal(h.saved().pieces.length, 2);
-  h.get('undo').click(); assert.equal(h.saved().pieces.length, 1); assert.equal(h.saved().turn, 'red'); assert.equal(h.get('handoff').hidden, true);
+  h.get('ready').click(); h.supply('mage').click(); h.cell(1, 9).click();
+  assert.equal(h.saved().pieces.length, 2); assert.equal(h.saved().turn, 'red');
+  assert.equal(h.get('handoff').hidden, true);
+  h.get('undo').click(); assert.equal(h.saved().pieces.length, 1); assert.equal(h.supply('mage').disabled, false);
+  h.get('undo').click(); assert.equal(h.saved().turn, 'blue'); assert.equal(h.supply('mage').disabled, true);
+  assert.equal(h.get('handoff').hidden, true);
 });
 test('UI movement and skill previews are cancellable and only confirmed actions persist', () => {
   const h = mount(fixture([['knight', 'blue', 0, 0]]));
@@ -69,18 +78,18 @@ test('UI movement and skill previews are cancellable and only confirmed actions 
   assert.ok(h.get('piece-details').innerHTML.includes('剩余2血'));
   h.get('cancel').click(); assert.equal(h.saved().pieces[0].hp, 3);
   h.cell(0, 0).click(); h.get('skill').click(); h.cell(0, 5).click(); h.get('finish').click();
-  assert.equal(h.saved().pieces[0].y, 5); assert.equal(h.saved().pieces[0].hp, 2); assert.equal(h.saved().turn, 'red');
+  assert.equal(h.saved().pieces[0].y, 5); assert.equal(h.saved().pieces[0].hp, 2); assert.equal(h.saved().turn, 'blue');
   h.get('undo').click(); assert.equal(h.saved().pieces[0].y, 0); assert.equal(h.saved().pieces[0].hp, 3);
 });
 test('UI clicking enemy target commits damage and removes a defeated piece', () => {
   const h = mount(fixture([['archer', 'blue', 0, 0], ['mage', 'red', 0, 3]]));
   h.cell(0, 0).click(); assert.equal(h.cell(0, 3).classList.contains('targetable'), true); h.cell(0, 3).click();
-  assert.equal(h.saved().pieces.length, 1); assert.equal(h.saved().turn, 'red');
+  assert.equal(h.saved().pieces.length, 1); assert.equal(h.saved().turn, 'blue');
 });
 test('UI mage can select an empty blast center through explicit attack mode', () => {
   const h = mount(fixture([['mage', 'blue', 0, 0], ['soldier', 'red', 1, 1]]));
   h.cell(0, 0).click(); h.get('skill').click(); h.get('attack-mode').click(); h.cell(1, 0).click();
-  assert.equal(h.saved().pieces[0].hp, 1); assert.equal(h.saved().pieces[1].hp, 1); assert.equal(h.saved().turn, 'red');
+  assert.equal(h.saved().pieces[0].hp, 1); assert.equal(h.saved().pieces[1].hp, 1); assert.equal(h.saved().turn, 'blue');
 });
 test('UI siege reports victory and undo restores the previous playable state', () => {
   const s = fixture([['knight', 'blue', 0, 9]]); s.bases.red = 2;
@@ -90,7 +99,7 @@ test('UI siege reports victory and undo restores the previous playable state', (
 });
 test('UI flipping changes display orientation only and storage failure does not stop play', () => {
   const h = mount(); const before = JSON.stringify(h.saved()); h.get('flip').click(); assert.equal(h.get('board').children[0].dataset.cell, '9,0'); assert.equal(JSON.stringify(h.saved()), before);
-  const blocked = mount(undefined, true); blocked.supply('mage').click(); blocked.cell(0, 0).click(); assert.ok(blocked.get('turn-label').textContent.includes('红方')); assert.ok(blocked.get('save-status').textContent.includes('导出存档'));
+  const blocked = mount(undefined, true); blocked.supply('mage').click(); blocked.cell(0, 0).click(); blocked.get('pass').click(); assert.ok(blocked.get('turn-label').textContent.includes('红方')); assert.ok(blocked.get('save-status').textContent.includes('导出存档'));
 });
 test('UI valid import replaces the board and invalid import leaves it intact', async () => {
   const h = mount(), imported = fixture([['soldier', 'red', 5, 7]], 'red');
@@ -106,4 +115,55 @@ test('portable build has no external resources, network calls, or stale scripts'
   for (const file of ['engine.js', 'pieces.js', 'app.js']) assert.ok(html.includes(fs.readFileSync(path.join(root, 'src', file), 'utf8')));
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]; assert.equal(scripts.length, 3);
   for (const [, source] of scripts) new vm.Script(source);
+});
+
+test('UI activates multiple old units, marks spent units, and prevents a second activation', () => {
+  const h = mount(fixture([['soldier', 'blue', 0, 0], ['knight', 'blue', 2, 0]]));
+  h.supply('mage').click(); h.cell(4, 0).click();
+  h.cell(0, 0).click(); h.cell(0, 1).click(); h.get('finish').click();
+  assert.equal(h.saved().turn, 'blue');
+  assert.equal(h.cell(0, 1).classList.contains('unit-spent'), true);
+  assert.ok(h.cell(0, 1).attributes['aria-label'].includes('已动'));
+  h.cell(0, 1).click(); assert.equal(h.get('active-controls').hidden, true);
+  h.cell(2, 0).click(); assert.equal(h.get('active-controls').hidden, false);
+  h.cell(2, 2).click(); h.get('finish').click();
+  assert.deepEqual(h.saved().turnState.actedIds, [1, 2]);
+  assert.ok(h.get('turn-progress').textContent.includes('还有 0 枚'));
+  h.get('undo').click();
+  assert.deepEqual(h.saved().turnState.actedIds, [1]);
+  assert.equal(h.cell(2, 0).classList.contains('unit-ready'), true);
+  assert.equal(h.supply('mage').disabled, true);
+});
+test('UI fresh own turn unlocks old and previous new units with independent full AP', () => {
+  const h = mount(fixture([['soldier', 'blue', 0, 0], ['knight', 'blue', 2, 0]]));
+  h.cell(0, 0).click(); h.cell(0, 1).click(); h.get('finish').click();
+  h.supply('mage').click(); h.cell(4, 0).click();
+  h.get('pass').click(); h.get('pass').click();
+  assert.equal(h.saved().turn, 'blue');
+  assert.equal(h.supply('mage').disabled, false);
+  for (const [x, y] of [[0, 1], [2, 0], [4, 0]]) {
+    assert.equal(h.cell(x, y).classList.contains('unit-ready'), true);
+    h.cell(x, y).click(); assert.equal(h.get('active-controls').hidden, false);
+  }
+  assert.ok(h.get('turn-progress').textContent.includes('还有 3 枚'));
+});
+test('UI reload preserves partial-turn permissions and does not replenish used allowances', () => {
+  const h = mount(fixture([['soldier', 'blue', 0, 0], ['knight', 'blue', 2, 0]]));
+  h.cell(0, 0).click(); h.get('finish').click();
+  h.supply('mage').click(); h.cell(4, 0).click();
+  const restored = mount(h.saved());
+  assert.equal(restored.supply('mage').disabled, true);
+  restored.cell(0, 0).click(); assert.equal(restored.get('active-controls').hidden, true);
+  restored.cell(4, 0).click(); assert.equal(restored.get('active-controls').hidden, true);
+  restored.cell(2, 0).click(); assert.equal(restored.get('active-controls').hidden, false);
+  assert.equal(restored.get('handoff').hidden, true);
+});
+test('UI autoflip waits until end-turn and undo restores the previous orientation', () => {
+  const h = mount();
+  h.get('autoflip-option').checked = true; h.get('autoflip-option').fire('change');
+  h.supply('knight').click(); h.cell(0, 0).click();
+  assert.equal(h.get('board').children[0].dataset.cell, '0,9');
+  h.get('pass').click(); assert.equal(h.get('board').children[0].dataset.cell, '9,0');
+  h.get('undo').click(); assert.equal(h.get('board').children[0].dataset.cell, '0,9');
+  assert.equal(h.saved().turn, 'blue'); assert.equal(h.supply('mage').disabled, true);
 });

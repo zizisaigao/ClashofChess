@@ -12,6 +12,7 @@
 @media(min-width:1300px) and (max-height:850px){.arena{max-width:550px}.header{padding-top:15px;padding-bottom:15px}.layout{gap:20px}.supply-unit{padding:8px}.supply-unit svg{height:40px}.supply-unit.selected{padding:7px}.panel{padding:17px}.settings{gap:5px}}
 @media(max-width:1150px){.layout{grid-template-columns:200px minmax(340px,1fr);gap:18px}.details-column{grid-column:1/-1;grid-template-columns:1fr 1fr}.inspector .piece-details{max-width:400px}.supply{padding:15px}.supply-unit{gap:7px}.supply-unit small{font-size:9px}.arena{max-width:620px}.header,.layout{padding-left:20px;padding-right:20px}}
 @media(max-width:700px){.header{padding:16px;gap:10px}.brand h1{font-size:22px}.brand h1 span{display:none}.brand-mark{width:39px;height:42px;font-size:23px}.brand p{font-size:9px}.header-tools{gap:5px;flex-wrap:wrap;justify-content:flex-end}.header-tools button{font-size:10px;padding:5px 7px}.layout{display:flex;flex-direction:column;padding:0 12px;gap:16px}.arena{order:0;max-width:600px;align-self:center}.supply{order:1;width:100%}.details-column{order:2;width:100%;display:grid;grid-template-columns:1fr}.supply-list{grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px}.supply-unit{flex-direction:column;text-align:center;padding:8px 2px;gap:3px}.supply-unit.selected{padding:7px 1px}.supply-unit strong{font-size:11px}.supply-unit small{white-space:normal;font-size:9px}.supply-unit .infinity{font-size:13px;right:5px;top:3px}.supply-unit svg{height:38px;width:38px}.supply-foot{padding:10px 0}.settings{display:flex;flex-wrap:wrap;gap:10px}.save-tools{margin-top:12px}.turn-banner strong{font-size:17px}.board-legend{gap:10px;font-size:9px}.cell .cell-coordinate{font-size:7px;left:1px}.cell svg{width:85%;height:85%}.heart{width:9px;height:7px}.hearts{gap:3px}.base-name{font-size:10px}.rule-grid{grid-template-columns:1fr}.modal{padding:25px}.modal h2{font-size:21px}.handoff-card{padding:22px}.instruction{font-size:11px}.footer{padding:18px 12px}.arena-footer>span{font-size:10px}}
+.turn-progress{font-size:12px;color:var(--green);padding:2px 0 6px}.activity-badge{position:absolute;bottom:1px;left:2px;font-size:8px;line-height:1.4;padding:0 2px;border-radius:2px;background:#e1eddc;color:#255c41;pointer-events:none}.unit-spent .activity-badge{background:#e4e5de;color:#5c665c}.activity-note{font-size:12px;color:#6c6545;background:#f0ecd9;padding:10px;border-radius:7px}.arena-footer #pass{flex-shrink:0;white-space:nowrap;padding:9px 13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 </style>
@@ -24,9 +25,9 @@
   <main class="layout">
     <aside class="supply panel" aria-label="出兵区">
       <div class="section-heading"><h2>出兵</h2><span class="tag">供应无限</span></div>
-      <p class="hint">选一个兵种，再点己方底边空格。出兵占用本回合。</p>
+      <p id="supply-status" class="hint">本回合还可出兵 1 枚。也可以不出兵。</p>
       <div id="supply-list" class="supply-list"></div>
-      <div class="supply-foot"><strong>一回合，一个选择</strong><p>部署 1 枚新棋子，或行动 1 枚在场棋子。新兵本回合不能行动。</p></div>
+      <div class="supply-foot"><strong>出兵至多 1 枚，老兵各动一次</strong><p>本回合开始前已在场的己方棋子，每枚都能行动一次。出兵与各棋子行动的顺序自由；新兵下回合可动。</p></div>
       <div class="settings">
         <label><input id="handoff-option" type="checkbox" checked> 回合之间显示换手提示</label>
         <label><input id="autoflip-option" type="checkbox"> 始终让行动方位于下方</label>
@@ -37,6 +38,7 @@
 
     <section class="arena" aria-label="对战棋盘">
       <div id="turn-banner" class="turn-banner blue"><div><span class="turn-dot"></span><strong id="turn-label">蓝方回合</strong><span id="round-label">第 1 轮</span></div><button id="flip" class="quiet" title="旋转棋盘，不改变任何棋子的位置">↕ 翻转棋盘</button></div>
+      <p id="turn-progress" class="turn-progress" aria-live="polite">本回合出兵 0/1 · 还有 0 枚棋子可行动</p>
       <div id="result" class="result" role="status" hidden></div>
       <div id="base-top" class="base-strip"></div>
       <div class="board-wrap">
@@ -46,7 +48,7 @@
       <div id="base-bottom" class="base-strip"></div>
       <div class="board-legend"><span><i class="legend-move"></i>可移动</span><span><i class="legend-attack"></i>可攻击</span><span><i class="legend-deploy"></i>可部署</span><span><i class="legend-health"></i>黑格＝已掉血</span></div>
       <p id="instruction" class="instruction" aria-live="polite">从左侧选择兵种，在蓝方底边出兵。</p>
-      <div class="arena-footer"><span id="hover-preview">也可以点击在场棋子查看。</span><button id="pass" class="quiet">跳过回合</button></div>
+      <div class="arena-footer"><span id="hover-preview">也可以点击在场棋子查看。</span><button id="pass" class="primary">结束回合</button></div>
     </section>
 
     <aside class="details-column">
@@ -60,19 +62,19 @@
           <button id="siege" class="siege-button" disabled>攻城</button>
           <button id="finish" class="primary wide">结束本次行动</button>
           <div class="draft-tools"><button id="rewind" class="quiet">重走路线</button><button id="cancel" class="quiet">取消选择</button></div>
-          <p class="hint tiny">移动和扣血先预演；攻击、攻城或结束行动时才确认并换手。</p>
+          <p class="hint tiny">移动和扣血先预演；攻击、攻城或结束行动时只结算这枚棋子。继续操作其他棋子，点击“结束回合”才换手。</p>
         </div>
       </section>
       <section class="panel journal"><div class="section-heading"><h2>对局记录</h2><span class="tag" id="piece-count">场上 0 枚</span></div><ol id="log"></ol></section>
     </aside>
   </main>
-  <footer class="footer">规则 v0.2 · 普攻伤害＝行动力−移动格数 · 本地运行，不发送对局数据</footer>
+  <footer class="footer">规则 v0.3 · 每回合至多出兵 1 枚，原有棋子各行动一次 · 本地运行，不发送对局数据</footer>
   <div id="toast" class="toast" role="status" hidden></div>
 
   <dialog id="rules-dialog" class="modal rules-modal"><form method="dialog"><button class="close" aria-label="关闭玩法说明">×</button></form><span class="overline">HOW TO PLAY</span><h2>用走位争取突破，用生命换一次机会。</h2>
-    <div class="rule-grid"><div><h3>目标</h3><p>双方基地各 10 血。棋子从己方底边部署，可以在全棋盘行走。站上敌方底边后，用剩余行动力攻城，随后离场。基地归零的一方失败。</p></div><div><h3>每回合二选一</h3><p>从无限供应中部署 1 枚满血棋子，或激活 1 枚在场棋子。没有库存、金币或稀有兵种限制。出兵后立即换手。</p></div><div><h3>移动与攻击</h3><p>只能上下左右移动，可转弯，不能穿过任何棋子。先移动，再攻击一次；普通攻击伤害等于剩余行动力。射程沿直线计算，任何棋子都会挡住射线，无默认反击。</p></div><div><h3>技能与生命</h3><p>行动开始前选择技能，支付 1 血；至少有 2 血才能用。技能攻击至少留 1 行动力。所有技能模式都不能攻城。分隔图形每个白格代表 1 血，黑格代表已损失的血。</p></div></div>
+    <div class="rule-grid"><div><h3>目标</h3><p>双方基地各 10 血。棋子从己方底边部署，可以在全棋盘行走。站上敌方底边后，用剩余行动力攻城，随后离场。基地归零的一方失败。</p></div><div><h3>出兵一次，全军行动</h3><p>每回合至多部署 1 枚满血棋子，同时本回合开始前已在场的每枚己方棋子各可行动一次。出兵与行动顺序自由，也可放弃其中任意操作。新兵下回合才能动；点击“结束回合”才换手。</p></div><div><h3>移动与攻击</h3><p>每枚棋子独立计算行动力，己方新回合恢复。只能上下左右移动，可转弯，不能穿过任何棋子。先移动，再攻击一次；普攻伤害等于剩余行动力。射程沿直线计算，任何棋子都会挡住射线，无默认反击。</p></div><div><h3>技能与生命</h3><p>行动开始前选择技能，支付 1 血；至少有 2 血才能用。技能攻击至少留 1 行动力。所有技能模式都不能攻城。分隔图形每个白格代表 1 血，黑格代表已损失的血。</p></div></div>
     <div id="rules-units" class="rules-table"></div>
-    <h3>几个容易弄混的地方</h3><ul><li>刚好用完行动力抵达底边：可以停留，但本次不能攻城。</li><li>法师爆炎可以选空格为中心，不能隔着棋子或以友军为中心；十字范围内只伤敌棋，不伤基地。</li><li>盾牌壁垒不叠加，最多减伤 2；己方下回合开始时到期。群伤同时计算，按受击前的壁垒状态结算。</li><li>同一局面出现 3 次判和；棋子编号不影响重复判定。</li><li>可在换手提示中悔棋；自动保存只记录已经确认的回合。刷新会清空悔棋历史。</li></ul>
+    <h3>几个容易弄混的地方</h3><ul><li>“结束本次行动”只结束这枚棋子的行动，不能再次选择它行动；“结束回合”才交给对方。可以让部分棋子留在原地。</li><li>刚好用完行动力抵达底边：可以停留，但本次不能攻城。</li><li>法师爆炎可以选空格为中心，不能隔着棋子或以友军为中心；十字范围内只伤敌棋，不伤基地。</li><li>盾牌壁垒不叠加，最多减伤 2；覆盖本回合余下时间和整个敌方回合，己方下回合开始时到期。群伤同时计算，按受击前的壁垒状态结算。</li><li>只在回合开始时检查同一局面是否出现 3 次；棋子编号不影响判定。</li><li>悔棋逐步撤销出兵、棋子行动或结束回合。存档保留本回合已出兵、已行动的记录；刷新不会恢复用掉的次数，但会清空悔棋历史。</li></ul>
     <p class="hint">这是一套待实战验证的试玩数值。操作问题可以悔棋；局面本身不会随机命中或自动反击。</p>
     <form method="dialog"><button class="primary">明白了，开始下棋</button></form>
   </dialog>
@@ -103,6 +105,12 @@
   const coord = (x, y) => `${String.fromCharCode(65 + x)}${y + 1}`;
   const at = (state, x, y) => state.pieces.find(p => p.x === x && p.y === y);
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
+  const freshTurn = () => ({ deployedId: null, actedIds: [] });
+  function canActivate(state, id) {
+    const piece = state.pieces.find(p => p.id === id);
+    return !state.outcome && !!piece && piece.side === state.turn &&
+      id !== state.turnState.deployedId && !state.turnState.actedIds.includes(id);
+  }
   function positionKey(state) {
     const pieces = state.pieces.map(p => [p.side, p.type, p.x, p.y, p.hp, !!p.guard]);
     pieces.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
@@ -110,7 +118,7 @@
   }
   function createGame(first = 'blue') {
     assert(first === 'blue' || first === 'red', '先手必须是红方或蓝方');
-    const state = { version: 1, rules: 'v0.2', turn: first, ply: 1, nextId: 1, bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
+    const state = { version: 2, rules: 'v0.3', turn: first, ply: 1, nextId: 1, turnState: freshTurn(), bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
     state.repetitions[positionKey(state)] = 1;
     return state;
   }
@@ -118,6 +126,8 @@
     assert(!state.outcome, '对局已经结束');
     const before = state.pieces.find(p => p.id === id);
     assert(before && before.side === state.turn, '请选择当前行动方的棋子');
+    assert(id !== state.turnState.deployedId, '新兵本回合不能行动，请等到己方下回合');
+    assert(!state.turnState.actedIds.includes(id), '这枚棋子本回合已经行动过');
     assert(Array.isArray(path), '移动路线无效');
     assert(typeof skill === 'boolean', '技能模式无效');
     assert(!skill || before.hp >= 2, '至少有 2 血才能使用技能');
@@ -191,12 +201,17 @@
     return result;
   }
   const canSiege = prepared => !prepared.skill && prepared.remaining > 0 && prepared.piece.y === HOME[other(prepared.piece.side)];
-  function finishTurn(state, description) {
+  function recordAction(state, description) {
     state.log.push({ ply: state.ply, side: state.turn, text: description });
     state.log = state.log.slice(-120);
-    if (state.outcome) return state;
+    return state;
+  }
+  function finishTurn(state) {
+    recordAction(state, '结束回合');
     state.turn = other(state.turn); state.ply += 1;
+    state.turnState = freshTurn();
     for (const p of state.pieces) if (p.side === state.turn) p.guard = false;
+    // Repetition is counted only at turn boundaries, when all allowances reset.
     const key = positionKey(state);
     state.repetitions[key] = (state.repetitions[key] || 0) + 1;
     if (state.repetitions[key] >= 3) state.outcome = { winner: null, reason: 'repetition' };
@@ -206,16 +221,18 @@
     assert(!state.outcome, '对局已经结束');
     assert(action && typeof action.kind === 'string', '操作无效');
     if (action.kind === 'deploy') {
+      assert(state.turnState.deployedId === null, '本回合已经出兵，最多只能出兵一枚');
       assert(Object.hasOwn(UNITS, action.type), '没有这个兵种');
       const y = HOME[state.turn], x = action.x;
       assert(inside(x, y), '只能部署在己方底边');
       assert(action.y === undefined || action.y === y, '只能部署在己方底边');
       assert(!at(state, x, y), '部署格已被占用');
       const next = clone(state);
+      next.turnState.deployedId = next.nextId;
       next.pieces.push({ id: next.nextId++, side: state.turn, type: action.type, x, y, hp: UNITS[action.type].hp, guard: false });
-      return finishTurn(next, `部署${UNITS[action.type].name}至 ${coord(x, y)}`);
+      return recordAction(next, `部署${UNITS[action.type].name}至 ${coord(x, y)}，新兵下回合可行动`);
     }
-    if (action.kind === 'pass') return finishTurn(clone(state), '跳过回合');
+    if (action.kind === 'endTurn' || action.kind === 'pass') return finishTurn(clone(state));
     assert(action.kind === 'activate', '未知操作');
     const prepared = prepare(state, action.id, action.path || [], action.skill || false);
     const next = prepared.state, p = prepared.piece, finish = action.finish || { kind: 'stop' };
@@ -242,10 +259,12 @@
       if (prepared.skill && p.type === 'shield') { p.guard = true; description += '，壁垒生效'; }
       else description += '，结束行动';
     }
-    return finishTurn(next, description);
+    next.turnState.actedIds.push(p.id);
+    return recordAction(next, description);
   }
   function validateState(input) {
-    assert(input && input.version === 1 && input.rules === 'v0.2', '存档版本不匹配');
+    const legacy = input && input.version === 1 && input.rules === 'v0.2';
+    assert(input && (legacy || input.version === 2 && input.rules === 'v0.3'), '存档版本不匹配');
     assert(input.turn === 'blue' || input.turn === 'red', '存档行动方无效');
     assert(Number.isSafeInteger(input.ply) && input.ply > 0, '存档回合无效');
     assert(Number.isSafeInteger(input.nextId) && input.nextId > 0, '存档棋子编号无效');
@@ -258,10 +277,15 @@
       assert(Number.isInteger(p.hp) && p.hp > 0 && p.hp <= UNITS[p.type].hp, '存档棋子血量无效');
       assert(Number.isSafeInteger(p.id) && p.id > 0 && p.id < input.nextId && !ids.has(p.id), '存档棋子编号重复或越界');
       assert(!cells.has(`${p.x},${p.y}`), '存档棋子位置重叠');
-      assert(typeof p.guard === 'boolean' && (!p.guard || p.type === 'shield' && p.side !== input.turn), '存档壁垒状态无效');
+      assert(typeof p.guard === 'boolean' && (!p.guard || p.type === 'shield'), '存档壁垒状态无效');
       ids.add(p.id); cells.add(`${p.x},${p.y}`);
       return { id: p.id, side: p.side, type: p.type, x: p.x, y: p.y, hp: p.hp, guard: p.guard };
     });
+    const turnState = legacy ? freshTurn() : input.turnState;
+    assert(turnState && typeof turnState === 'object' && !Array.isArray(turnState), '存档回合行动记录无效');
+    assert(turnState.deployedId === null || Number.isSafeInteger(turnState.deployedId) && pieces.some(p => p.id === turnState.deployedId && p.side === input.turn && p.y === HOME[input.turn] && p.hp === UNITS[p.type].hp && !p.guard), '存档出兵记录无效');
+    assert(Array.isArray(turnState.actedIds) && turnState.actedIds.length <= 100 && new Set(turnState.actedIds).size === turnState.actedIds.length && turnState.actedIds.every(id => Number.isSafeInteger(id) && id > 0 && id < input.nextId && id !== turnState.deployedId && !pieces.some(p => p.id === id && p.side !== input.turn)), '存档已行动记录无效');
+    assert(pieces.every(p => !p.guard || p.side !== input.turn || turnState.actedIds.includes(p.id)), '存档壁垒与行动记录不一致');
     let outcome = null;
     if (input.outcome) {
       const o = input.outcome;
@@ -276,9 +300,14 @@
       assert(e && Number.isSafeInteger(e.ply) && ['blue', 'red'].includes(e.side) && typeof e.text === 'string' && e.text.length <= 500, '存档日志无效');
       return { ply: e.ply, side: e.side, text: e.text };
     });
-    return { version: 1, rules: 'v0.2', turn: input.turn, ply: input.ply, nextId: input.nextId, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
+    const state = { version: 2, rules: 'v0.3', turn: input.turn, ply: input.ply, nextId: input.nextId, turnState: { deployedId: turnState.deployedId, actedIds: [...turnState.actedIds] }, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
+    if (legacy) {
+      state.repetitions = { [positionKey(state)]: 1 };
+      recordAction(state, '旧存档已升级：本回合最多出兵 1 枚，所有原有己方棋子各可行动一次');
+    }
+    return state;
   }
-  return Object.freeze({ SIZE, HOME, UNITS, other, label, coord, inside, at, createGame, prepare, moves, visible, targets, attackInfo, protectedByShield, canSiege, apply, positionKey, validateState });
+  return Object.freeze({ SIZE, HOME, UNITS, other, label, coord, inside, at, createGame, canActivate, prepare, moves, visible, targets, attackInfo, protectedByShield, canSiege, apply, positionKey, validateState });
 });
 
 </script>
@@ -321,14 +350,16 @@
       if (!raw) return;
       const data = JSON.parse(raw); game = E.validateState(data.game);
       if (data.settings) settings = { handoff: data.settings.handoff !== false, autoflip: data.settings.autoflip === true };
-      if (game.ply > 1) toast('已恢复这台电脑上的上次对局');
+      if (data.game.version === 1) toast('已升级旧存档：每回合可出兵 1 枚，并让所有原有己方棋子各行动一次');
+      else if (game.ply > 1 || game.pieces.length) toast('已恢复对局，包括本回合的出兵和行动记录');
     } catch (_) { toast('上次存档无法读取，已开启空棋盘；可以手动导入有效存档。'); }
   }
   function commit(action) {
     try {
       const next = E.apply(game, action);
+      const changedTurn = next.turn !== game.turn;
       history.push(game); if (history.length > 100) history.shift();
-      game = next; resetDraft(); handoff = settings.handoff && !game.outcome;
+      game = next; resetDraft(); handoff = changedTurn && settings.handoff && !game.outcome;
       if (settings.autoflip) flipped = game.turn === 'red';
       save(); render();
       if (handoff) $('ready').focus({ preventScroll: true });
@@ -341,7 +372,7 @@
   function prepare() { return draft ? E.prepare(game, draft.id, draft.path, draft.skill) : null; }
   function selectPiece(piece) {
     deploying = null; inspected = piece.id; mode = 'move';
-    draft = piece.side === game.turn && !game.outcome ? { id: piece.id, path: [], skill: false } : null;
+    draft = E.canActivate(game, piece.id) ? { id: piece.id, path: [], skill: false } : null;
     render();
   }
   function handleCell(x, y) {
@@ -372,7 +403,7 @@
     for (const [type, unit] of Object.entries(E.UNITS)) {
       const button = document.createElement('button');
       button.className = 'supply-unit' + (deploying === type ? ' selected' : '');
-      button.disabled = !!game.outcome || handoff;
+      button.disabled = !!game.outcome || handoff || game.turnState.deployedId !== null;
       button.setAttribute('aria-label', `部署${unit.name}，血量${unit.hp}，行动力${unit.ap}，射程${unit.range}，供应无限`);
       button.setAttribute('aria-pressed', String(deploying === type));
       button.innerHTML = `${P.svg(type, unit.hp, game.turn)}<span><strong>${unit.name}</strong><small>血 ${unit.hp} · 行动 ${unit.ap} · 射程 ${unit.range}</small></span><span class="infinity" aria-hidden="true">∞</span>`;
@@ -400,6 +431,12 @@
       cell.tabIndex = focusCell.x === x && focusCell.y === y ? 0 : -1;
       cell.setAttribute('role', 'gridcell');
       let label = E.coord(x, y) + (piece ? `，${E.label(piece.side)}${E.UNITS[piece.type].name}，${piece.hp}血${piece.guard ? '，壁垒保护中' : ''}` : '，空格');
+      let activity = '';
+      if (piece && piece.side === game.turn && !game.outcome) {
+        activity = piece.id === game.turnState.deployedId ? '新兵' : E.canActivate(game, piece.id) ? '可动' : '已动';
+        label += `，${activity}${activity === '新兵' ? '，己方下回合可行动' : ''}`;
+        cell.classList.add(activity === '可动' ? 'unit-ready' : 'unit-spent');
+      }
       if (!handoff && !game.outcome) {
         if (deploying && y === E.HOME[game.turn] && !piece) { cell.classList.add('deployable'); label += '，可部署'; }
         if (ready && piece && piece.id === ready.piece.id) cell.classList.add('selected');
@@ -408,7 +445,7 @@
       }
       if (route.has(key)) cell.classList.add('route');
       cell.setAttribute('aria-label', label); cell.title = label;
-      cell.innerHTML = `<span class="cell-coordinate" aria-hidden="true">${E.coord(x, y)}</span>${piece ? P.svg(piece.type, piece.hp, piece.side) : ''}${route.has(key) ? `<span class="route-step" aria-hidden="true">${route.get(key)}</span>` : ''}${piece && piece.guard ? '<span class="ward-badge">护</span>' : ''}`;
+      cell.innerHTML = `<span class="cell-coordinate" aria-hidden="true">${E.coord(x, y)}</span>${piece ? P.svg(piece.type, piece.hp, piece.side) : ''}${route.has(key) ? `<span class="route-step" aria-hidden="true">${route.get(key)}</span>` : ''}${piece && piece.guard ? '<span class="ward-badge">护</span>' : ''}${activity ? `<span class="activity-badge" aria-hidden="true">${activity}</span>` : ''}`;
       cell.addEventListener('click', () => handleCell(x, y));
       cell.addEventListener('mouseenter', () => {
         if (handoff) return;
@@ -434,7 +471,10 @@
     }
     const unit = E.UNITS[piece.type], range = ready && ready.skill && piece.type === 'archer' ? 5 : unit.range;
     $('piece-details').innerHTML = `<div class="piece-summary">${P.svg(piece.type, piece.hp, piece.side)}<div><strong>${unit.name}</strong><p>${E.label(piece.side)} · ${E.coord(piece.x, piece.y)}${piece.guard ? ' · 壁垒生效中' : ''}</p></div></div><div class="piece-stats"><span><b>${piece.hp}<small>/${unit.hp}</small></b>剩余血量</span><span><b>${ready ? ready.remaining : unit.ap}</b>${ready ? '剩余行动力' : '行动力'}</span><span><b>${range}</b>射程</span></div>${!ready ? `<p class="hint">${unit.skill}：${unit.description}</p>` : ''}`;
-    if (!ready) return;
+    if (!ready) {
+      if (piece.side === game.turn && !game.outcome) $('piece-details').innerHTML += `<p class="activity-note">${piece.id === game.turnState.deployedId ? '这是本回合的新兵，己方下回合才能行动。' : '这枚棋子本回合已经行动，己方下回合恢复行动力。'}请选择其他可动棋子，或结束回合。</p>`;
+      return;
+    }
     const original = game.pieces.find(p => p.id === piece.id);
     $('skill').textContent = `${ready.skill ? '✓ ' : ''}${unit.skill} · 消耗 1 血`;
     $('skill').setAttribute('aria-pressed', String(ready.skill));
@@ -454,16 +494,21 @@
     if (!game.log.length) { const p = document.createElement('p'); p.className = 'no-log'; p.textContent = '第一枚棋子，将从底边出发。'; $('log').append(p); }
     game.log.slice(-16).reverse().forEach(event => {
       const li = document.createElement('li'), tag = document.createElement('span'); tag.className = event.side;
-      tag.textContent = `第 ${event.ply} 手 · ${E.label(event.side)}`; li.append(tag, document.createTextNode(event.text)); $('log').append(li);
+      tag.textContent = `回合 ${event.ply} · ${E.label(event.side)}`; li.append(tag, document.createTextNode(event.text)); $('log').append(li);
     });
     $('piece-count').textContent = `场上 ${game.pieces.length} 枚`;
   }
   function render() {
     const ready = prepare();
+    const readyCount = game.pieces.filter(p => E.canActivate(game, p.id)).length;
+    const deployed = game.turnState.deployedId !== null;
     document.body.dataset.turn = game.turn;
     $('turn-banner').className = `turn-banner ${game.turn}`;
     $('turn-label').textContent = game.outcome ? '对局结束' : `${E.label(game.turn)}回合`;
-    $('round-label').textContent = `第 ${Math.ceil(game.ply / 2)} 轮 · 第 ${game.ply} 手`;
+    $('round-label').textContent = `第 ${Math.ceil(game.ply / 2)} 轮 · 回合 ${game.ply}`;
+    $('turn-progress').textContent = game.outcome ? '对局已结束' : `本回合出兵 ${deployed ? 1 : 0}/1 · 还有 ${readyCount} 枚棋子可行动`;
+    $('supply-status').textContent = deployed ? '本回合已出兵；下回合恢复名额。' : '本回合还可出兵 1 枚。也可以不出兵。';
+    $('pass').textContent = '结束回合';
     $('handoff').hidden = !handoff;
     $('handoff-title').textContent = `${E.label(game.turn)}回合`;
     $('handoff-title').style.color = game.turn === 'blue' ? 'var(--blue)' : 'var(--red)';
@@ -474,7 +519,7 @@
     if (game.outcome) $('result').textContent = game.outcome.winner ? `${E.label(game.outcome.winner)}获胜！对方基地已归零。` : '和棋 · 同一局面已出现三次。';
     baseStrip('base-top', flipped ? 'blue' : 'red'); baseStrip('base-bottom', flipped ? 'red' : 'blue');
     renderSupply(); renderBoard(ready); renderInspector(ready); renderLog();
-    $('instruction').textContent = game.outcome ? '本局已结束。可以悔棋、查看棋子，或开始新对局。' : handoff ? `等待${E.label(game.turn)}开始回合。` : deploying ? `部署${E.UNITS[deploying].name}：点击${E.label(game.turn)}底边绿色边框内的空格。` : ready ? `${ready.skill ? '技能' : '普通'}行动预演 · 已移动 ${draft.path.length} 格 · 剩余 ${ready.remaining} 行动力。${mode === 'attack' ? '点击红框目标确认攻击。' : '点绿点移动，点红框敌棋攻击，或结束本次行动。'}` : `轮到${E.label(game.turn)}：选择兵种出兵，或点击一枚己方棋子行动。`;
+    $('instruction').textContent = game.outcome ? '本局已结束。可以悔棋、查看棋子，或开始新对局。' : handoff ? `等待${E.label(game.turn)}开始回合。` : deploying ? `部署${E.UNITS[deploying].name}：点击${E.label(game.turn)}底边绿色边框内的空格，新兵下回合可动。` : ready ? `${ready.skill ? '技能' : '普通'}行动预演 · 已移动 ${draft.path.length} 格 · 剩余 ${ready.remaining} 行动力。${mode === 'attack' ? '点击红框目标确认攻击。' : '点绿点移动，点红框敌棋攻击，或结束本次行动。'}` : `轮到${E.label(game.turn)}：${deployed ? '已出兵' : '还可出兵 1 枚'}，${readyCount ? `还有 ${readyCount} 枚棋子可行动` : '没有尚可行动的棋子'}。操作完成后点击“结束回合”。`;
     $('hover-preview').textContent = ready ? '攻击前可以检查伤害；移动路线尚未提交。' : '白色血格保留生命，黑色血格表示受伤。';
   }
   $('ready').addEventListener('click', () => { handoff = false; render(); });
@@ -486,8 +531,12 @@
   $('siege').addEventListener('click', () => complete('siege'));
   $('rewind').addEventListener('click', () => { if (draft) { draft.path = []; render(); } });
   $('cancel').addEventListener('click', () => { resetDraft(); render(); });
-  $('pass').addEventListener('click', () => { if (confirm('确定跳过本回合？未确认的移动和技能会取消。')) commit({ kind: 'pass' }); });
-  $('undo').addEventListener('click', () => { if (!history.length) return; game = history.pop(); resetDraft(); handoff = false; if (settings.autoflip) flipped = game.turn === 'red'; save(); render(); toast('已撤回上一手'); });
+  $('pass').addEventListener('click', () => {
+    if (handoff || game.outcome) return;
+    if (draft && (draft.path.length || draft.skill) && !confirm('当前移动或技能还没有确认，结束回合会取消这次预演。确定结束？')) return;
+    commit({ kind: 'endTurn' });
+  });
+  $('undo').addEventListener('click', () => { if (!history.length) return; game = history.pop(); resetDraft(); handoff = false; if (settings.autoflip) flipped = game.turn === 'red'; save(); render(); toast('已撤回上一步操作'); });
   $('handoff-option').addEventListener('change', event => { settings.handoff = event.target.checked; if (!settings.handoff) handoff = false; save(); render(); });
   $('autoflip-option').addEventListener('change', event => { settings.autoflip = event.target.checked; if (settings.autoflip) flipped = game.turn === 'red'; save(); render(); });
   $('rules-open').addEventListener('click', () => $('rules-dialog').showModal());
@@ -510,7 +559,7 @@
       const data = JSON.parse(await file.text());
       if (data.application !== 'ClashofChess' || data.version !== 1) throw new Error('这不是兼容的破阵存档');
       const imported = E.validateState(data.game);
-      if (game.ply > 1 && !confirm('导入存档并替换当前棋盘？可以用悔棋撤回这次导入。')) return;
+      if ((game.ply > 1 || game.pieces.length) && !confirm('导入存档并替换当前棋盘？可以用悔棋撤回这次导入。')) return;
       history.push(game); if (history.length > 100) history.shift(); game = imported; resetDraft(); handoff = false;
       if (settings.autoflip) flipped = game.turn === 'red'; save(); render(); toast('存档已导入');
     } catch (error) { toast(`导入失败：${error.message}`); }

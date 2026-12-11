@@ -22,6 +22,12 @@
   const coord = (x, y) => `${String.fromCharCode(65 + x)}${y + 1}`;
   const at = (state, x, y) => state.pieces.find(p => p.x === x && p.y === y);
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
+  const freshTurn = () => ({ deployedId: null, actedIds: [] });
+  function canActivate(state, id) {
+    const piece = state.pieces.find(p => p.id === id);
+    return !state.outcome && !!piece && piece.side === state.turn &&
+      id !== state.turnState.deployedId && !state.turnState.actedIds.includes(id);
+  }
   function positionKey(state) {
     const pieces = state.pieces.map(p => [p.side, p.type, p.x, p.y, p.hp, !!p.guard]);
     pieces.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
@@ -29,7 +35,7 @@
   }
   function createGame(first = 'blue') {
     assert(first === 'blue' || first === 'red', '先手必须是红方或蓝方');
-    const state = { version: 1, rules: 'v0.2', turn: first, ply: 1, nextId: 1, bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
+    const state = { version: 2, rules: 'v0.3', turn: first, ply: 1, nextId: 1, turnState: freshTurn(), bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
     state.repetitions[positionKey(state)] = 1;
     return state;
   }
@@ -37,6 +43,8 @@
     assert(!state.outcome, '对局已经结束');
     const before = state.pieces.find(p => p.id === id);
     assert(before && before.side === state.turn, '请选择当前行动方的棋子');
+    assert(id !== state.turnState.deployedId, '新兵本回合不能行动，请等到己方下回合');
+    assert(!state.turnState.actedIds.includes(id), '这枚棋子本回合已经行动过');
     assert(Array.isArray(path), '移动路线无效');
     assert(typeof skill === 'boolean', '技能模式无效');
     assert(!skill || before.hp >= 2, '至少有 2 血才能使用技能');
@@ -110,12 +118,17 @@
     return result;
   }
   const canSiege = prepared => !prepared.skill && prepared.remaining > 0 && prepared.piece.y === HOME[other(prepared.piece.side)];
-  function finishTurn(state, description) {
+  function recordAction(state, description) {
     state.log.push({ ply: state.ply, side: state.turn, text: description });
     state.log = state.log.slice(-120);
-    if (state.outcome) return state;
+    return state;
+  }
+  function finishTurn(state) {
+    recordAction(state, '结束回合');
     state.turn = other(state.turn); state.ply += 1;
+    state.turnState = freshTurn();
     for (const p of state.pieces) if (p.side === state.turn) p.guard = false;
+    // Repetition is counted only at turn boundaries, when all allowances reset.
     const key = positionKey(state);
     state.repetitions[key] = (state.repetitions[key] || 0) + 1;
     if (state.repetitions[key] >= 3) state.outcome = { winner: null, reason: 'repetition' };
@@ -125,16 +138,18 @@
     assert(!state.outcome, '对局已经结束');
     assert(action && typeof action.kind === 'string', '操作无效');
     if (action.kind === 'deploy') {
+      assert(state.turnState.deployedId === null, '本回合已经出兵，最多只能出兵一枚');
       assert(Object.hasOwn(UNITS, action.type), '没有这个兵种');
       const y = HOME[state.turn], x = action.x;
       assert(inside(x, y), '只能部署在己方底边');
       assert(action.y === undefined || action.y === y, '只能部署在己方底边');
       assert(!at(state, x, y), '部署格已被占用');
       const next = clone(state);
+      next.turnState.deployedId = next.nextId;
       next.pieces.push({ id: next.nextId++, side: state.turn, type: action.type, x, y, hp: UNITS[action.type].hp, guard: false });
-      return finishTurn(next, `部署${UNITS[action.type].name}至 ${coord(x, y)}`);
+      return recordAction(next, `部署${UNITS[action.type].name}至 ${coord(x, y)}，新兵下回合可行动`);
     }
-    if (action.kind === 'pass') return finishTurn(clone(state), '跳过回合');
+    if (action.kind === 'endTurn' || action.kind === 'pass') return finishTurn(clone(state));
     assert(action.kind === 'activate', '未知操作');
     const prepared = prepare(state, action.id, action.path || [], action.skill || false);
     const next = prepared.state, p = prepared.piece, finish = action.finish || { kind: 'stop' };
@@ -161,10 +176,12 @@
       if (prepared.skill && p.type === 'shield') { p.guard = true; description += '，壁垒生效'; }
       else description += '，结束行动';
     }
-    return finishTurn(next, description);
+    next.turnState.actedIds.push(p.id);
+    return recordAction(next, description);
   }
   function validateState(input) {
-    assert(input && input.version === 1 && input.rules === 'v0.2', '存档版本不匹配');
+    const legacy = input && input.version === 1 && input.rules === 'v0.2';
+    assert(input && (legacy || input.version === 2 && input.rules === 'v0.3'), '存档版本不匹配');
     assert(input.turn === 'blue' || input.turn === 'red', '存档行动方无效');
     assert(Number.isSafeInteger(input.ply) && input.ply > 0, '存档回合无效');
     assert(Number.isSafeInteger(input.nextId) && input.nextId > 0, '存档棋子编号无效');
@@ -177,10 +194,15 @@
       assert(Number.isInteger(p.hp) && p.hp > 0 && p.hp <= UNITS[p.type].hp, '存档棋子血量无效');
       assert(Number.isSafeInteger(p.id) && p.id > 0 && p.id < input.nextId && !ids.has(p.id), '存档棋子编号重复或越界');
       assert(!cells.has(`${p.x},${p.y}`), '存档棋子位置重叠');
-      assert(typeof p.guard === 'boolean' && (!p.guard || p.type === 'shield' && p.side !== input.turn), '存档壁垒状态无效');
+      assert(typeof p.guard === 'boolean' && (!p.guard || p.type === 'shield'), '存档壁垒状态无效');
       ids.add(p.id); cells.add(`${p.x},${p.y}`);
       return { id: p.id, side: p.side, type: p.type, x: p.x, y: p.y, hp: p.hp, guard: p.guard };
     });
+    const turnState = legacy ? freshTurn() : input.turnState;
+    assert(turnState && typeof turnState === 'object' && !Array.isArray(turnState), '存档回合行动记录无效');
+    assert(turnState.deployedId === null || Number.isSafeInteger(turnState.deployedId) && pieces.some(p => p.id === turnState.deployedId && p.side === input.turn && p.y === HOME[input.turn] && p.hp === UNITS[p.type].hp && !p.guard), '存档出兵记录无效');
+    assert(Array.isArray(turnState.actedIds) && turnState.actedIds.length <= 100 && new Set(turnState.actedIds).size === turnState.actedIds.length && turnState.actedIds.every(id => Number.isSafeInteger(id) && id > 0 && id < input.nextId && id !== turnState.deployedId && !pieces.some(p => p.id === id && p.side !== input.turn)), '存档已行动记录无效');
+    assert(pieces.every(p => !p.guard || p.side !== input.turn || turnState.actedIds.includes(p.id)), '存档壁垒与行动记录不一致');
     let outcome = null;
     if (input.outcome) {
       const o = input.outcome;
@@ -195,7 +217,12 @@
       assert(e && Number.isSafeInteger(e.ply) && ['blue', 'red'].includes(e.side) && typeof e.text === 'string' && e.text.length <= 500, '存档日志无效');
       return { ply: e.ply, side: e.side, text: e.text };
     });
-    return { version: 1, rules: 'v0.2', turn: input.turn, ply: input.ply, nextId: input.nextId, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
+    const state = { version: 2, rules: 'v0.3', turn: input.turn, ply: input.ply, nextId: input.nextId, turnState: { deployedId: turnState.deployedId, actedIds: [...turnState.actedIds] }, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
+    if (legacy) {
+      state.repetitions = { [positionKey(state)]: 1 };
+      recordAction(state, '旧存档已升级：本回合最多出兵 1 枚，所有原有己方棋子各可行动一次');
+    }
+    return state;
   }
-  return Object.freeze({ SIZE, HOME, UNITS, other, label, coord, inside, at, createGame, prepare, moves, visible, targets, attackInfo, protectedByShield, canSiege, apply, positionKey, validateState });
+  return Object.freeze({ SIZE, HOME, UNITS, other, label, coord, inside, at, createGame, canActivate, prepare, moves, visible, targets, attackInfo, protectedByShield, canSiege, apply, positionKey, validateState });
 });
