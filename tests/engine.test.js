@@ -51,7 +51,7 @@ test('reachable highlights use the actual shortest unblocked route, not Manhatta
 test('remaining movement points determine damage; no retaliation and inputs stay immutable', () => {
   const s = board([['knight', 'blue', 0, 0], ['archer', 'red', 4, 0]]), copy = JSON.stringify(s);
   const next = activate(s, 1, [{ x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }], false, attack(4, 0));
-  assert.equal(next.pieces[1].hp, 1); assert.equal(next.pieces[0].hp, 3); assert.equal(next.turn, 'blue'); assert.equal(JSON.stringify(s), copy);
+  assert.equal(next.pieces[1].hp, 1); assert.equal(next.pieces[0].hp, 2); assert.equal(next.turn, 'blue'); assert.equal(JSON.stringify(s), copy);
 });
 test('zero points cannot attack, and cannot be rescued by soldier skill bonus', () => {
   const s = board([['soldier', 'blue', 0, 0], ['knight', 'red', 4, 0]]);
@@ -81,18 +81,21 @@ test('knight dash travels six squares but cannot attack or siege', () => {
   const ready = E.prepare(s, 1, path, true); assert.equal(ready.remaining, 0); assert.equal(E.canSiege(ready), false);
   assert.throws(() => activate(s, 1, path, true, { kind: 'siege' }));
   assert.equal(E.targets(E.prepare(s, 1, [], true)).length, 0);
-  const next = activate(s, 1, path, true); assert.equal(next.pieces[0].y, 9); assert.equal(next.pieces[0].hp, 2); assert.equal(next.bases.red, 10);
+  const next = activate(s, 1, path, true); assert.equal(next.pieces[0].y, 9); assert.equal(next.pieces[0].hp, 1); assert.equal(next.bases.red, 10);
 });
-test('archer ordinary range three and skill range five', () => {
+test('archer ordinary range four and skill range six with one bonus damage', () => {
   const s = board([['archer', 'blue', 0, 0], ['mage', 'red', 5, 0]]);
   assert.equal(E.attackInfo(E.prepare(s, 1), 5, 0), null);
-  assert.equal(E.attackInfo(E.prepare(s, 1, [], true), 5, 0).raw, 2);
+  assert.equal(E.attackInfo(E.prepare(s, 1, [], true), 5, 0).raw, 3);
+  s.pieces[1].x = 6; assert.equal(E.attackInfo(E.prepare(s, 1, [], true), 6, 0).raw, 3);
+  s.pieces[1].x = 7; assert.equal(E.attackInfo(E.prepare(s, 1, [], true), 7, 0), null);
+  s.pieces[1].x = 5;
   const next = activate(s, 1, [], true, attack(5, 0)); assert.equal(next.pieces.length, 1); assert.equal(next.pieces[0].hp, 1);
 });
-test('mage cross blast damages only enemies for one, not diagonals or the base', () => {
+test('mage blast deals two at center and one to adjacent enemies, not diagonals or base', () => {
   const s = board([['mage', 'blue', 3, 7], ['soldier', 'red', 3, 9], ['knight', 'red', 2, 9], ['soldier', 'blue', 4, 9], ['mage', 'red', 2, 8]]);
   const next = activate(s, 1, [], true, attack(3, 9));
-  assert.equal(next.pieces.find(p => p.id === 2).hp, 1); assert.equal(next.pieces.find(p => p.id === 3).hp, 2);
+  assert.equal(next.pieces.some(p => p.id === 2), false); assert.equal(next.pieces.find(p => p.id === 3).hp, 1);
   assert.equal(next.pieces.find(p => p.id === 4).hp, 2); assert.equal(next.pieces.find(p => p.id === 5).hp, 2); assert.equal(next.bases.red, 10);
 });
 test('mage can target an empty cell, but not a friendly center or blocked center', () => {
@@ -106,15 +109,16 @@ test('wall costs a life, stops attacks, protects through enemy turn and expires 
   assert.throws(() => activate(s, 1, [], true, attack(2, 3)));
   s = activate(s, 1, [], true); assert.equal(s.pieces[0].hp, 3); assert.equal(s.pieces[0].guard, true);
   s = pass(s);
-  assert.equal(E.attackInfo(E.prepare(s, 3), 2, 0).total, 0);
-  s = activate(s, 3, [], false, attack(2, 0)); assert.equal(s.pieces[1].hp, 2); assert.equal(s.pieces[0].guard, true);
+  assert.equal(E.attackInfo(E.prepare(s, 3), 2, 0).total, 1);
+  s = activate(s, 3, [], false, attack(2, 0)); assert.equal(s.pieces[1].hp, 1); assert.equal(s.pieces[0].guard, true);
   s = pass(s); assert.equal(s.pieces[0].guard, false);
 });
-test('walls do not stack; zero-damage blasts do not remove units', () => {
+test('walls do not stack and reduce center damage while cancelling one-point splash', () => {
   const s = board([['mage', 'blue', 2, 3], ['shield', 'red', 1, 1, 2, true], ['shield', 'red', 3, 1, 2, true], ['soldier', 'red', 2, 1, 1]]);
   const info = E.attackInfo(E.prepare(s, 1, [], true), 2, 1);
-  assert.equal(info.victims.find(v => v.id === 4).blocked, 2); assert.equal(info.total, 0);
-  const next = activate(s, 1, [], true, attack(2, 1)); assert.equal(next.pieces.length, 4);
+  assert.equal(info.victims.find(v => v.id === 4).blocked, 1); assert.equal(info.total, 1);
+  assert.equal(info.victims.find(v => v.id === 2).damage, 0);
+  const next = activate(s, 1, [], true, attack(2, 1)); assert.equal(next.pieces.length, 3);
 });
 test('siege requires the enemy row and ordinary mode, spends attack, then removes attacker', () => {
   const s = board([['knight', 'blue', 4, 7]]);
@@ -195,7 +199,7 @@ test('each existing unit has independent movement and attack opportunities', () 
   assert.equal(s.turn, 'blue'); assert.equal(E.canActivate(s, 2), true);
   assert.throws(() => activate(s, 1), /已经行动/);
   s = activate(s, 2, [{ x: 4, y: 1 }], false, attack(4, 2));
-  assert.equal(s.pieces.find(p => p.id === 4).hp, 1);
+  assert.equal(s.pieces.some(p => p.id === 4), false);
   assert.equal(s.pieces.some(p => p.id === 3), false);
   assert.equal(s.turn, 'blue');
 });
@@ -206,9 +210,9 @@ test('wall persists across the rest of own turn and multiple enemy activations',
   s = pass(s);
   s = activate(s, 3, [], false, attack(2, 0));
   s = activate(s, 4, [], false, attack(2, 0));
-  assert.equal(s.pieces[1].hp, 2); assert.equal(s.pieces[0].guard, true);
+  assert.equal(s.pieces.some(p => p.id === 2), false); assert.equal(s.pieces[0].guard, true);
   s = pass(s); assert.equal(s.pieces[0].guard, false);
-  assert.equal(E.canActivate(s, 1), true); assert.equal(E.canActivate(s, 2), true);
+  assert.equal(E.canActivate(s, 1), true); assert.equal(E.canActivate(s, 2), false);
 });
 test('siege does not consume other units actions or deployment allowance', () => {
   let s = board([['knight', 'blue', 0, 9], ['soldier', 'blue', 2, 1]]);
@@ -238,11 +242,11 @@ test('partial-turn saves preserve spent and newly deployed units after reload', 
   assert.throws(() => E.apply(restored, { kind: 'deploy', type: 'mage', x: 5 }), /已经出兵/);
   assert.equal(E.canActivate(restored, 2), true);
 });
-test('legacy saves retain board and current player and start a fresh v0.3 turn', () => {
+test('legacy saves retain board and current player and start a fresh v0.4 turn', () => {
   const old = board([['shield', 'blue', 0, 0, 3, true], ['soldier', 'red', 0, 9]], 'red');
   old.version = 1; old.rules = 'v0.2'; delete old.turnState;
   const upgraded = E.validateState(old);
-  assert.equal(upgraded.version, 2); assert.equal(upgraded.rules, 'v0.3');
+  assert.equal(upgraded.version, 3); assert.equal(upgraded.rules, 'v0.4');
   assert.deepEqual(upgraded.pieces, old.pieces); assert.equal(upgraded.turn, 'red');
   assert.equal(E.canActivate(upgraded, 2), true);
   assert.deepEqual(upgraded.repetitions, { [E.positionKey(upgraded)]: 1 });

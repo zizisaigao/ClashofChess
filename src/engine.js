@@ -8,11 +8,11 @@
   const SIZE = 10;
   const HOME = Object.freeze({ blue: 0, red: 9 });
   const UNITS = Object.freeze({
-    shield: Object.freeze({ name: '盾牌', hp: 4, ap: 2, range: 1, skill: '壁垒', description: '可移动，不攻击；保护自己和相邻友军，减伤 2，持续到己方下回合开始。' }),
+    shield: Object.freeze({ name: '盾牌', hp: 4, ap: 2, range: 1, skill: '壁垒', description: '可移动，不攻击；保护自己和相邻友军，减伤 1，持续到己方下回合开始。' }),
     soldier: Object.freeze({ name: '士兵', hp: 2, ap: 3, range: 2, skill: '突刺', description: '射程 2，本次攻击伤害等于剩余行动力 +2。' }),
-    knight: Object.freeze({ name: '骑士', hp: 3, ap: 4, range: 1, skill: '疾驰', description: '本次最多移动 6 格，不能攻击棋子或基地。' }),
-    archer: Object.freeze({ name: '弓箭手', hp: 2, ap: 2, range: 3, skill: '狙击', description: '本次射程提高到 5，伤害仍等于剩余行动力。' }),
-    mage: Object.freeze({ name: '法师', hp: 2, ap: 2, range: 2, skill: '爆炎', description: '中心与上下左右共 5 格，每枚敌棋受 1 伤害，不误伤友军。' })
+    knight: Object.freeze({ name: '骑士', hp: 2, ap: 4, range: 1, skill: '疾驰', description: '本次最多移动 6 格，不能攻击棋子或基地。' }),
+    archer: Object.freeze({ name: '弓箭手', hp: 2, ap: 2, range: 4, skill: '狙击', description: '本次射程提高到 6，伤害为剩余行动力 +1。' }),
+    mage: Object.freeze({ name: '法师', hp: 2, ap: 2, range: 2, skill: '爆炎', description: '中心敌棋受 2 伤害，上下左右相邻敌棋各受 1 伤害，不误伤友军。' })
   });
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const other = side => side === 'blue' ? 'red' : 'blue';
@@ -35,7 +35,7 @@
   }
   function createGame(first = 'blue') {
     assert(first === 'blue' || first === 'red', '先手必须是红方或蓝方');
-    const state = { version: 2, rules: 'v0.3', turn: first, ply: 1, nextId: 1, turnState: freshTurn(), bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
+    const state = { version: 3, rules: 'v0.4', turn: first, ply: 1, nextId: 1, turnState: freshTurn(), bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
     state.repetitions[positionKey(state)] = 1;
     return state;
   }
@@ -96,16 +96,17 @@
   function attackInfo(prepared, x, y) {
     const { state, piece, remaining, skill } = prepared;
     if (remaining < 1 || (skill && ['shield', 'knight'].includes(piece.type))) return null;
-    const range = skill && piece.type === 'archer' ? 5 : UNITS[piece.type].range;
+    const range = skill && piece.type === 'archer' ? 6 : UNITS[piece.type].range;
     if (!visible(state, piece, x, y, range)) return null;
     const target = at(state, x, y);
     const blast = skill && piece.type === 'mage';
     if (blast ? target && target.side === piece.side : !target || target.side === piece.side) return null;
-    const raw = blast ? 1 : remaining + (skill && piece.type === 'soldier' ? 2 : 0);
+    const raw = blast ? 2 : remaining + (skill && piece.type === 'soldier' ? 2 : skill && piece.type === 'archer' ? 1 : 0);
     const victims = state.pieces.filter(p => p.side !== piece.side && (blast ? Math.abs(p.x - x) + Math.abs(p.y - y) <= 1 : p.x === x && p.y === y)).map(p => {
-      const blocked = protectedByShield(state, p) ? 2 : 0;
-      const damage = Math.max(0, raw - blocked);
-      return { id: p.id, x: p.x, y: p.y, raw, damage, hpAfter: Math.max(0, p.hp - damage), blocked };
+      const blocked = protectedByShield(state, p) ? 1 : 0;
+      const hit = blast && (p.x !== x || p.y !== y) ? 1 : raw;
+      const damage = Math.max(0, hit - blocked);
+      return { id: p.id, x: p.x, y: p.y, raw: hit, damage, hpAfter: Math.max(0, p.hp - damage), blocked };
     });
     return { x, y, raw, blast, victims, total: victims.reduce((sum, v) => sum + v.damage, 0) };
   }
@@ -181,7 +182,8 @@
   }
   function validateState(input) {
     const legacy = input && input.version === 1 && input.rules === 'v0.2';
-    assert(input && (legacy || input.version === 2 && input.rules === 'v0.3'), '存档版本不匹配');
+    const previous = legacy || input && input.version === 2 && input.rules === 'v0.3';
+    assert(input && (previous || input.version === 3 && input.rules === 'v0.4'), '存档版本不匹配');
     assert(input.turn === 'blue' || input.turn === 'red', '存档行动方无效');
     assert(Number.isSafeInteger(input.ply) && input.ply > 0, '存档回合无效');
     assert(Number.isSafeInteger(input.nextId) && input.nextId > 0, '存档棋子编号无效');
@@ -191,12 +193,12 @@
     const pieces = input.pieces.map(p => {
       assert(p && Object.hasOwn(UNITS, p.type) && ['blue', 'red'].includes(p.side), '存档兵种或阵营无效');
       assert(inside(p.x, p.y), '存档棋子越界');
-      assert(Number.isInteger(p.hp) && p.hp > 0 && p.hp <= UNITS[p.type].hp, '存档棋子血量无效');
+      assert(Number.isInteger(p.hp) && p.hp > 0 && p.hp <= (previous && p.type === 'knight' ? 3 : UNITS[p.type].hp), '存档棋子血量无效');
       assert(Number.isSafeInteger(p.id) && p.id > 0 && p.id < input.nextId && !ids.has(p.id), '存档棋子编号重复或越界');
       assert(!cells.has(`${p.x},${p.y}`), '存档棋子位置重叠');
       assert(typeof p.guard === 'boolean' && (!p.guard || p.type === 'shield'), '存档壁垒状态无效');
       ids.add(p.id); cells.add(`${p.x},${p.y}`);
-      return { id: p.id, side: p.side, type: p.type, x: p.x, y: p.y, hp: p.hp, guard: p.guard };
+      return { id: p.id, side: p.side, type: p.type, x: p.x, y: p.y, hp: Math.min(p.hp, UNITS[p.type].hp), guard: p.guard };
     });
     const turnState = legacy ? freshTurn() : input.turnState;
     assert(turnState && typeof turnState === 'object' && !Array.isArray(turnState), '存档回合行动记录无效');
@@ -217,10 +219,10 @@
       assert(e && Number.isSafeInteger(e.ply) && ['blue', 'red'].includes(e.side) && typeof e.text === 'string' && e.text.length <= 500, '存档日志无效');
       return { ply: e.ply, side: e.side, text: e.text };
     });
-    const state = { version: 2, rules: 'v0.3', turn: input.turn, ply: input.ply, nextId: input.nextId, turnState: { deployedId: turnState.deployedId, actedIds: [...turnState.actedIds] }, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
-    if (legacy) {
+    const state = { version: 3, rules: 'v0.4', turn: input.turn, ply: input.ply, nextId: input.nextId, turnState: { deployedId: turnState.deployedId, actedIds: [...turnState.actedIds] }, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
+    if (previous) {
       state.repetitions = { [positionKey(state)]: 1 };
-      recordAction(state, '旧存档已升级：本回合最多出兵 1 枚，所有原有己方棋子各可行动一次');
+      recordAction(state, legacy ? '旧存档升级至 v0.4：骑士血量上限 2；开始新规则回合，旧棋各可行动一次' : '存档升级至 v0.4：骑士血量上限 2，保留本回合出兵与行动记录');
     }
     return state;
   }

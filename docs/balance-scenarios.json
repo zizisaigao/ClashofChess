@@ -1,0 +1,122 @@
+{
+  "oneShot": [
+    {
+      "a": "soldier",
+      "b": "knight",
+      "old": [
+        2,
+        4
+      ],
+      "current": [
+        3,
+        4
+      ]
+    },
+    {
+      "a": "knight",
+      "b": "soldier",
+      "old": [
+        3,
+        0
+      ],
+      "current": [
+        3,
+        0
+      ]
+    },
+    {
+      "a": "archer",
+      "b": "knight",
+      "old": [
+        0,
+        0
+      ],
+      "current": [
+        4,
+        7
+      ]
+    },
+    {
+      "a": "mage",
+      "b": "knight",
+      "old": [
+        0,
+        0
+      ],
+      "current": [
+        2,
+        3
+      ]
+    }
+  ],
+  "wall": {
+    "old": {
+      "hits": [
+        0,
+        0
+      ],
+      "soldierHP": 2,
+      "shieldHP": 3
+    },
+    "current": {
+      "hits": [
+        1,
+        1
+      ],
+      "soldierHP": 0,
+      "shieldHP": 3
+    }
+  },
+  "blast": {
+    "old": {
+      "hits": [
+        1,
+        1,
+        1
+      ],
+      "hpAfter": [
+        2,
+        1,
+        1
+      ],
+      "kills": 0,
+      "casterHP": 1
+    },
+    "current": {
+      "hits": [
+        2,
+        1,
+        1
+      ],
+      "hpAfter": [
+        0,
+        1,
+        1
+      ],
+      "kills": 1,
+      "casterHP": 1
+    }
+  },
+  "siege": {
+    "shield": {
+      "activations": 5,
+      "damage": 1
+    },
+    "soldier": {
+      "activations": 4,
+      "damage": 3
+    },
+    "knight": {
+      "activations": 2,
+      "damage": 1
+    },
+    "archer": {
+      "activations": 5,
+      "damage": 1
+    },
+    "mage": {
+      "activations": 5,
+      "damage": 1
+    }
+  }
+}

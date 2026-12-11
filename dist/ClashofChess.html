@@ -68,13 +68,14 @@
       <section class="panel journal"><div class="section-heading"><h2>对局记录</h2><span class="tag" id="piece-count">场上 0 枚</span></div><ol id="log"></ol></section>
     </aside>
   </main>
-  <footer class="footer">规则 v0.3 · 每回合至多出兵 1 枚，原有棋子各行动一次 · 本地运行，不发送对局数据</footer>
+  <footer class="footer">规则 v0.4 · 每回合至多出兵 1 枚，原有棋子各行动一次 · 本地运行，不发送对局数据</footer>
   <div id="toast" class="toast" role="status" hidden></div>
 
   <dialog id="rules-dialog" class="modal rules-modal"><form method="dialog"><button class="close" aria-label="关闭玩法说明">×</button></form><span class="overline">HOW TO PLAY</span><h2>用走位争取突破，用生命换一次机会。</h2>
     <div class="rule-grid"><div><h3>目标</h3><p>双方基地各 10 血。棋子从己方底边部署，可以在全棋盘行走。站上敌方底边后，用剩余行动力攻城，随后离场。基地归零的一方失败。</p></div><div><h3>出兵一次，全军行动</h3><p>每回合至多部署 1 枚满血棋子，同时本回合开始前已在场的每枚己方棋子各可行动一次。出兵与行动顺序自由，也可放弃其中任意操作。新兵下回合才能动；点击“结束回合”才换手。</p></div><div><h3>移动与攻击</h3><p>每枚棋子独立计算行动力，己方新回合恢复。只能上下左右移动，可转弯，不能穿过任何棋子。先移动，再攻击一次；普攻伤害等于剩余行动力。射程沿直线计算，任何棋子都会挡住射线，无默认反击。</p></div><div><h3>技能与生命</h3><p>行动开始前选择技能，支付 1 血；至少有 2 血才能用。技能攻击至少留 1 行动力。所有技能模式都不能攻城。分隔图形每个白格代表 1 血，黑格代表已损失的血。</p></div></div>
     <div id="rules-units" class="rules-table"></div>
-    <h3>几个容易弄混的地方</h3><ul><li>“结束本次行动”只结束这枚棋子的行动，不能再次选择它行动；“结束回合”才交给对方。可以让部分棋子留在原地。</li><li>刚好用完行动力抵达底边：可以停留，但本次不能攻城。</li><li>法师爆炎可以选空格为中心，不能隔着棋子或以友军为中心；十字范围内只伤敌棋，不伤基地。</li><li>盾牌壁垒不叠加，最多减伤 2；覆盖本回合余下时间和整个敌方回合，己方下回合开始时到期。群伤同时计算，按受击前的壁垒状态结算。</li><li>只在回合开始时检查同一局面是否出现 3 次；棋子编号不影响判定。</li><li>悔棋逐步撤销出兵、棋子行动或结束回合。存档保留本回合已出兵、已行动的记录；刷新不会恢复用掉的次数，但会清空悔棋历史。</li></ul>
+    <p class="hint">v0.4 调整：骑士降为 2 血，保留行动 4；弓箭手射程 4、狙击射程 6 且伤害 +1；壁垒减伤 1；爆炎中心 2 伤、相邻 1 伤。士兵保留射程 2 与突刺 +2，继续承担牵制与破盾。</p>
+    <h3>几个容易弄混的地方</h3><ul><li>“结束本次行动”只结束这枚棋子的行动，不能再次选择它行动；“结束回合”才交给对方。可以让部分棋子留在原地。</li><li>刚好用完行动力抵达底边：可以停留，但本次不能攻城。</li><li>法师爆炎可以选空格为中心，不能隔着棋子或以友军为中心；十字范围内只伤敌棋，不伤基地。</li><li>盾牌壁垒不叠加，最多减伤 1；覆盖本回合余下时间和整个敌方回合，己方下回合开始时到期。群伤同时计算，按受击前的壁垒状态结算。</li><li>只在回合开始时检查同一局面是否出现 3 次；棋子编号不影响判定。</li><li>悔棋逐步撤销出兵、棋子行动或结束回合。存档保留本回合已出兵、已行动的记录；刷新不会恢复用掉的次数，但会清空悔棋历史。</li></ul>
     <p class="hint">这是一套待实战验证的试玩数值。操作问题可以悔棋；局面本身不会随机命中或自动反击。</p>
     <form method="dialog"><button class="primary">明白了，开始下棋</button></form>
   </dialog>
@@ -91,11 +92,11 @@
   const SIZE = 10;
   const HOME = Object.freeze({ blue: 0, red: 9 });
   const UNITS = Object.freeze({
-    shield: Object.freeze({ name: '盾牌', hp: 4, ap: 2, range: 1, skill: '壁垒', description: '可移动，不攻击；保护自己和相邻友军，减伤 2，持续到己方下回合开始。' }),
+    shield: Object.freeze({ name: '盾牌', hp: 4, ap: 2, range: 1, skill: '壁垒', description: '可移动，不攻击；保护自己和相邻友军，减伤 1，持续到己方下回合开始。' }),
     soldier: Object.freeze({ name: '士兵', hp: 2, ap: 3, range: 2, skill: '突刺', description: '射程 2，本次攻击伤害等于剩余行动力 +2。' }),
-    knight: Object.freeze({ name: '骑士', hp: 3, ap: 4, range: 1, skill: '疾驰', description: '本次最多移动 6 格，不能攻击棋子或基地。' }),
-    archer: Object.freeze({ name: '弓箭手', hp: 2, ap: 2, range: 3, skill: '狙击', description: '本次射程提高到 5，伤害仍等于剩余行动力。' }),
-    mage: Object.freeze({ name: '法师', hp: 2, ap: 2, range: 2, skill: '爆炎', description: '中心与上下左右共 5 格，每枚敌棋受 1 伤害，不误伤友军。' })
+    knight: Object.freeze({ name: '骑士', hp: 2, ap: 4, range: 1, skill: '疾驰', description: '本次最多移动 6 格，不能攻击棋子或基地。' }),
+    archer: Object.freeze({ name: '弓箭手', hp: 2, ap: 2, range: 4, skill: '狙击', description: '本次射程提高到 6，伤害为剩余行动力 +1。' }),
+    mage: Object.freeze({ name: '法师', hp: 2, ap: 2, range: 2, skill: '爆炎', description: '中心敌棋受 2 伤害，上下左右相邻敌棋各受 1 伤害，不误伤友军。' })
   });
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const other = side => side === 'blue' ? 'red' : 'blue';
@@ -118,7 +119,7 @@
   }
   function createGame(first = 'blue') {
     assert(first === 'blue' || first === 'red', '先手必须是红方或蓝方');
-    const state = { version: 2, rules: 'v0.3', turn: first, ply: 1, nextId: 1, turnState: freshTurn(), bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
+    const state = { version: 3, rules: 'v0.4', turn: first, ply: 1, nextId: 1, turnState: freshTurn(), bases: { blue: 10, red: 10 }, pieces: [], outcome: null, log: [], repetitions: {} };
     state.repetitions[positionKey(state)] = 1;
     return state;
   }
@@ -179,16 +180,17 @@
   function attackInfo(prepared, x, y) {
     const { state, piece, remaining, skill } = prepared;
     if (remaining < 1 || (skill && ['shield', 'knight'].includes(piece.type))) return null;
-    const range = skill && piece.type === 'archer' ? 5 : UNITS[piece.type].range;
+    const range = skill && piece.type === 'archer' ? 6 : UNITS[piece.type].range;
     if (!visible(state, piece, x, y, range)) return null;
     const target = at(state, x, y);
     const blast = skill && piece.type === 'mage';
     if (blast ? target && target.side === piece.side : !target || target.side === piece.side) return null;
-    const raw = blast ? 1 : remaining + (skill && piece.type === 'soldier' ? 2 : 0);
+    const raw = blast ? 2 : remaining + (skill && piece.type === 'soldier' ? 2 : skill && piece.type === 'archer' ? 1 : 0);
     const victims = state.pieces.filter(p => p.side !== piece.side && (blast ? Math.abs(p.x - x) + Math.abs(p.y - y) <= 1 : p.x === x && p.y === y)).map(p => {
-      const blocked = protectedByShield(state, p) ? 2 : 0;
-      const damage = Math.max(0, raw - blocked);
-      return { id: p.id, x: p.x, y: p.y, raw, damage, hpAfter: Math.max(0, p.hp - damage), blocked };
+      const blocked = protectedByShield(state, p) ? 1 : 0;
+      const hit = blast && (p.x !== x || p.y !== y) ? 1 : raw;
+      const damage = Math.max(0, hit - blocked);
+      return { id: p.id, x: p.x, y: p.y, raw: hit, damage, hpAfter: Math.max(0, p.hp - damage), blocked };
     });
     return { x, y, raw, blast, victims, total: victims.reduce((sum, v) => sum + v.damage, 0) };
   }
@@ -264,7 +266,8 @@
   }
   function validateState(input) {
     const legacy = input && input.version === 1 && input.rules === 'v0.2';
-    assert(input && (legacy || input.version === 2 && input.rules === 'v0.3'), '存档版本不匹配');
+    const previous = legacy || input && input.version === 2 && input.rules === 'v0.3';
+    assert(input && (previous || input.version === 3 && input.rules === 'v0.4'), '存档版本不匹配');
     assert(input.turn === 'blue' || input.turn === 'red', '存档行动方无效');
     assert(Number.isSafeInteger(input.ply) && input.ply > 0, '存档回合无效');
     assert(Number.isSafeInteger(input.nextId) && input.nextId > 0, '存档棋子编号无效');
@@ -274,12 +277,12 @@
     const pieces = input.pieces.map(p => {
       assert(p && Object.hasOwn(UNITS, p.type) && ['blue', 'red'].includes(p.side), '存档兵种或阵营无效');
       assert(inside(p.x, p.y), '存档棋子越界');
-      assert(Number.isInteger(p.hp) && p.hp > 0 && p.hp <= UNITS[p.type].hp, '存档棋子血量无效');
+      assert(Number.isInteger(p.hp) && p.hp > 0 && p.hp <= (previous && p.type === 'knight' ? 3 : UNITS[p.type].hp), '存档棋子血量无效');
       assert(Number.isSafeInteger(p.id) && p.id > 0 && p.id < input.nextId && !ids.has(p.id), '存档棋子编号重复或越界');
       assert(!cells.has(`${p.x},${p.y}`), '存档棋子位置重叠');
       assert(typeof p.guard === 'boolean' && (!p.guard || p.type === 'shield'), '存档壁垒状态无效');
       ids.add(p.id); cells.add(`${p.x},${p.y}`);
-      return { id: p.id, side: p.side, type: p.type, x: p.x, y: p.y, hp: p.hp, guard: p.guard };
+      return { id: p.id, side: p.side, type: p.type, x: p.x, y: p.y, hp: Math.min(p.hp, UNITS[p.type].hp), guard: p.guard };
     });
     const turnState = legacy ? freshTurn() : input.turnState;
     assert(turnState && typeof turnState === 'object' && !Array.isArray(turnState), '存档回合行动记录无效');
@@ -300,10 +303,10 @@
       assert(e && Number.isSafeInteger(e.ply) && ['blue', 'red'].includes(e.side) && typeof e.text === 'string' && e.text.length <= 500, '存档日志无效');
       return { ply: e.ply, side: e.side, text: e.text };
     });
-    const state = { version: 2, rules: 'v0.3', turn: input.turn, ply: input.ply, nextId: input.nextId, turnState: { deployedId: turnState.deployedId, actedIds: [...turnState.actedIds] }, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
-    if (legacy) {
+    const state = { version: 3, rules: 'v0.4', turn: input.turn, ply: input.ply, nextId: input.nextId, turnState: { deployedId: turnState.deployedId, actedIds: [...turnState.actedIds] }, bases: { blue: input.bases.blue, red: input.bases.red }, pieces, outcome, log, repetitions: Object.fromEntries(entries) };
+    if (previous) {
       state.repetitions = { [positionKey(state)]: 1 };
-      recordAction(state, '旧存档已升级：本回合最多出兵 1 枚，所有原有己方棋子各可行动一次');
+      recordAction(state, legacy ? '旧存档升级至 v0.4：骑士血量上限 2；开始新规则回合，旧棋各可行动一次' : '存档升级至 v0.4：骑士血量上限 2，保留本回合出兵与行动记录');
     }
     return state;
   }
@@ -315,7 +318,7 @@
 /* Exactly one enclosed compartment per health point; no decorative loops. */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.ClashPieces=factory();})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const ART={"shield":{"hp":4,"name":"盾牌","path":"M19.000 13.000L81.000 13.000L81.000 61.000L50.000 92.000L19.000 61.000Z","cuts":[{"x":0,"y":0,"w":50,"h":48},{"x":50,"y":0,"w":50,"h":48},{"x":0,"y":48,"w":50,"h":52},{"x":50,"y":48,"w":50,"h":52}],"lines":"M50 13L50 92M19 48L81 48"},"soldier":{"hp":2,"name":"士兵","path":"M50.000 7.000L78.000 46.000L61.000 59.000L61.000 91.000L39.000 91.000L39.000 59.000L22.000 46.000Z","cuts":[{"x":0,"y":0,"w":50,"h":100},{"x":50,"y":0,"w":50,"h":100}],"lines":"M50 7L50 91"},"knight":{"hp":3,"name":"骑士","path":"M27.000 90.000L29.000 72.000L43.000 56.000L32.000 52.000L25.000 59.000L12.000 49.000L32.000 28.000L42.000 23.000L40.000 9.000L53.000 20.000L63.000 13.000L69.000 29.000L79.000 44.000L83.000 66.000L83.000 90.000Z","cuts":[{"x":0,"y":0,"w":100,"h":39},{"x":0,"y":39,"w":100,"h":25},{"x":0,"y":64,"w":100,"h":36}],"lines":"M0 39L100 39M0 64L100 64"},"archer":{"hp":2,"name":"弓箭手","path":"M25.000 8.000L27.753 9.400L30.413 10.800L32.980 12.200L35.453 13.600L37.833 15.000L40.120 16.400L42.313 17.800L44.413 19.200L46.420 20.600L48.333 22.000L50.153 23.400L51.880 24.800L53.513 26.200L55.053 27.600L56.500 29.000L57.853 30.400L59.113 31.800L60.280 33.200L61.353 34.600L62.333 36.000L63.220 37.400L64.013 38.800L64.713 40.200L65.320 41.600L65.833 43.000L66.253 44.400L66.580 45.800L66.813 47.200L66.953 48.600L67.000 50.000L66.953 51.400L66.813 52.800L66.580 54.200L66.253 55.600L65.833 57.000L65.320 58.400L64.713 59.800L64.013 61.200L63.220 62.600L62.333 64.000L61.353 65.400L60.280 66.800L59.113 68.200L57.853 69.600L56.500 71.000L55.053 72.400L53.513 73.800L51.880 75.200L50.153 76.600L48.333 78.000L46.420 79.400L44.413 80.800L42.313 82.200L40.120 83.600L37.833 85.000L35.453 86.400L32.980 87.800L30.413 89.200L27.753 90.600L25.000 92.000L34.000 75.000L34.000 75.000L35.442 74.167L36.836 73.333L38.180 72.500L39.476 71.667L40.722 70.833L41.920 70.000L43.069 69.167L44.169 68.333L45.220 67.500L46.222 66.667L47.176 65.833L48.080 65.000L48.936 64.167L49.742 63.333L50.500 62.500L51.209 61.667L51.869 60.833L52.480 60.000L53.042 59.167L53.556 58.333L54.020 57.500L54.436 56.667L54.802 55.833L55.120 55.000L55.389 54.167L55.609 53.333L55.780 52.500L55.902 51.667L55.976 50.833L56.000 50.000L55.976 49.167L55.902 48.333L55.780 47.500L55.609 46.667L55.389 45.833L55.120 45.000L54.802 44.167L54.436 43.333L54.020 42.500L53.556 41.667L53.042 40.833L52.480 40.000L51.869 39.167L51.209 38.333L50.500 37.500L49.742 36.667L48.936 35.833L48.080 35.000L47.176 34.167L46.222 33.333L45.220 32.500L44.169 31.667L43.069 30.833L41.920 30.000L40.722 29.167L39.476 28.333L38.180 27.500L36.836 26.667L35.442 25.833L34.000 25.000L25.000 8.000Z","cuts":[{"x":0,"y":0,"w":100,"h":50},{"x":0,"y":50,"w":100,"h":50}],"lines":"M0 50L100 50"},"mage":{"hp":2,"name":"法师","path":"M54.000 7.000L79.000 72.000L94.000 89.000L8.000 89.000L27.000 72.000L42.000 29.000Z","cuts":[{"x":0,"y":0,"w":100,"h":60},{"x":0,"y":60,"w":100,"h":40}],"lines":"M0 60L100 60"}};
+  const ART={"shield":{"hp":4,"name":"盾牌","path":"M19.000 13.000L81.000 13.000L81.000 61.000L50.000 92.000L19.000 61.000Z","cuts":[{"x":0,"y":0,"w":50,"h":48},{"x":50,"y":0,"w":50,"h":48},{"x":0,"y":48,"w":50,"h":52},{"x":50,"y":48,"w":50,"h":52}],"lines":"M50 13L50 92M19 48L81 48"},"soldier":{"hp":2,"name":"士兵","path":"M50.000 7.000L78.000 46.000L61.000 59.000L61.000 91.000L39.000 91.000L39.000 59.000L22.000 46.000Z","cuts":[{"x":0,"y":0,"w":50,"h":100},{"x":50,"y":0,"w":50,"h":100}],"lines":"M50 7L50 91"},"knight":{"hp":2,"name":"骑士","path":"M27.000 90.000L29.000 72.000L43.000 56.000L32.000 52.000L25.000 59.000L12.000 49.000L32.000 28.000L42.000 23.000L40.000 9.000L53.000 20.000L63.000 13.000L69.000 29.000L79.000 44.000L83.000 66.000L83.000 90.000Z","cuts":[{"x":0,"y":0,"w":100,"h":64},{"x":0,"y":64,"w":100,"h":36}],"lines":"M0 64L100 64"},"archer":{"hp":2,"name":"弓箭手","path":"M25.000 8.000L27.753 9.400L30.413 10.800L32.980 12.200L35.453 13.600L37.833 15.000L40.120 16.400L42.313 17.800L44.413 19.200L46.420 20.600L48.333 22.000L50.153 23.400L51.880 24.800L53.513 26.200L55.053 27.600L56.500 29.000L57.853 30.400L59.113 31.800L60.280 33.200L61.353 34.600L62.333 36.000L63.220 37.400L64.013 38.800L64.713 40.200L65.320 41.600L65.833 43.000L66.253 44.400L66.580 45.800L66.813 47.200L66.953 48.600L67.000 50.000L66.953 51.400L66.813 52.800L66.580 54.200L66.253 55.600L65.833 57.000L65.320 58.400L64.713 59.800L64.013 61.200L63.220 62.600L62.333 64.000L61.353 65.400L60.280 66.800L59.113 68.200L57.853 69.600L56.500 71.000L55.053 72.400L53.513 73.800L51.880 75.200L50.153 76.600L48.333 78.000L46.420 79.400L44.413 80.800L42.313 82.200L40.120 83.600L37.833 85.000L35.453 86.400L32.980 87.800L30.413 89.200L27.753 90.600L25.000 92.000L34.000 75.000L34.000 75.000L35.442 74.167L36.836 73.333L38.180 72.500L39.476 71.667L40.722 70.833L41.920 70.000L43.069 69.167L44.169 68.333L45.220 67.500L46.222 66.667L47.176 65.833L48.080 65.000L48.936 64.167L49.742 63.333L50.500 62.500L51.209 61.667L51.869 60.833L52.480 60.000L53.042 59.167L53.556 58.333L54.020 57.500L54.436 56.667L54.802 55.833L55.120 55.000L55.389 54.167L55.609 53.333L55.780 52.500L55.902 51.667L55.976 50.833L56.000 50.000L55.976 49.167L55.902 48.333L55.780 47.500L55.609 46.667L55.389 45.833L55.120 45.000L54.802 44.167L54.436 43.333L54.020 42.500L53.556 41.667L53.042 40.833L52.480 40.000L51.869 39.167L51.209 38.333L50.500 37.500L49.742 36.667L48.936 35.833L48.080 35.000L47.176 34.167L46.222 33.333L45.220 32.500L44.169 31.667L43.069 30.833L41.920 30.000L40.722 29.167L39.476 28.333L38.180 27.500L36.836 26.667L35.442 25.833L34.000 25.000L25.000 8.000Z","cuts":[{"x":0,"y":0,"w":100,"h":50},{"x":0,"y":50,"w":100,"h":50}],"lines":"M0 50L100 50"},"mage":{"hp":2,"name":"法师","path":"M54.000 7.000L79.000 72.000L94.000 89.000L8.000 89.000L27.000 72.000L42.000 29.000Z","cuts":[{"x":0,"y":0,"w":100,"h":60},{"x":0,"y":60,"w":100,"h":40}],"lines":"M0 60L100 60"}};
   let serial=0;
   function svg(type,hp,side){
     const a=ART[type]; if(!a)throw new Error('Unknown piece');
@@ -350,7 +353,7 @@
       if (!raw) return;
       const data = JSON.parse(raw); game = E.validateState(data.game);
       if (data.settings) settings = { handoff: data.settings.handoff !== false, autoflip: data.settings.autoflip === true };
-      if (data.game.version === 1) toast('已升级旧存档：每回合可出兵 1 枚，并让所有原有己方棋子各行动一次');
+      if (data.game.rules !== game.rules) toast('已升级至 v0.4：骑士最多 2 血，弓箭手与技能数值已调整，详情见玩法说明');
       else if (game.ply > 1 || game.pieces.length) toast('已恢复对局，包括本回合的出兵和行动记录');
     } catch (_) { toast('上次存档无法读取，已开启空棋盘；可以手动导入有效存档。'); }
   }
@@ -469,7 +472,7 @@
     if (!piece) {
       $('piece-details').innerHTML = `<div class="empty-inspector"><div class="empty-symbol" aria-hidden="true">↗</div>${deploying ? `正在部署${E.UNITS[deploying].name}。点击${E.label(game.turn)}底边任意空格。` : '点击棋盘上的己方棋子，规划移动与攻击。也可以在出兵区选择新棋子。'}<br><br>白色隔间＝剩余血量<br>黑色隔间＝已损失血量</div>`; return;
     }
-    const unit = E.UNITS[piece.type], range = ready && ready.skill && piece.type === 'archer' ? 5 : unit.range;
+    const unit = E.UNITS[piece.type], range = ready && ready.skill && piece.type === 'archer' ? 6 : unit.range;
     $('piece-details').innerHTML = `<div class="piece-summary">${P.svg(piece.type, piece.hp, piece.side)}<div><strong>${unit.name}</strong><p>${E.label(piece.side)} · ${E.coord(piece.x, piece.y)}${piece.guard ? ' · 壁垒生效中' : ''}</p></div></div><div class="piece-stats"><span><b>${piece.hp}<small>/${unit.hp}</small></b>剩余血量</span><span><b>${ready ? ready.remaining : unit.ap}</b>${ready ? '剩余行动力' : '行动力'}</span><span><b>${range}</b>射程</span></div>${!ready ? `<p class="hint">${unit.skill}：${unit.description}</p>` : ''}`;
     if (!ready) {
       if (piece.side === game.turn && !game.outcome) $('piece-details').innerHTML += `<p class="activity-note">${piece.id === game.turnState.deployedId ? '这是本回合的新兵，己方下回合才能行动。' : '这枚棋子本回合已经行动，己方下回合恢复行动力。'}请选择其他可动棋子，或结束回合。</p>`;

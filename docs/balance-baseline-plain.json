@@ -1,0 +1,2192 @@
+{
+  "profile": {
+    "id": "v0.3",
+    "wall": 2,
+    "blast": 1,
+    "thrust": 2,
+    "thrustRange": 2,
+    "snipeRange": 5,
+    "dash": 6,
+    "units": {
+      "shield": {
+        "hp": 4,
+        "ap": 2,
+        "range": 1
+      },
+      "soldier": {
+        "hp": 2,
+        "ap": 3,
+        "range": 2
+      },
+      "knight": {
+        "hp": 3,
+        "ap": 4,
+        "range": 1
+      },
+      "archer": {
+        "hp": 2,
+        "ap": 2,
+        "range": 3
+      },
+      "mage": {
+        "hp": 2,
+        "ap": 2,
+        "range": 2
+      }
+    }
+  },
+  "skills": false,
+  "method": "Exact retrograde elimination subgame, full 10x10 board, no deployment/base attacks",
+  "pairs": [
+    {
+      "a": "shield",
+      "b": "soldier",
+      "states": 158400,
+      "edges": 2431456,
+      "seconds": 0.166,
+      "all": {
+        "a": 360,
+        "b": 18796,
+        "draw": 644
+      },
+      "aligned": {
+        "a": 360,
+        "b": 2920,
+        "draw": 320
+      },
+      "first": {
+        "win": 10260,
+        "loss": 8896,
+        "draw": 644
+      },
+      "byDistance": {
+        "1": {
+          "a": 360,
+          "b": 360,
+          "draw": 0
+        },
+        "2": {
+          "a": 0,
+          "b": 644,
+          "draw": 644
+        },
+        "3": {
+          "a": 0,
+          "b": 1712,
+          "draw": 0
+        },
+        "4": {
+          "a": 0,
+          "b": 2000,
+          "draw": 0
+        },
+        "5": {
+          "a": 0,
+          "b": 2160,
+          "draw": 0
+        },
+        "6": {
+          "a": 0,
+          "b": 2200,
+          "draw": 0
+        },
+        "7": {
+          "a": 0,
+          "b": 2128,
+          "draw": 0
+        },
+        "8": {
+          "a": 0,
+          "b": 1952,
+          "draw": 0
+        },
+        "9": {
+          "a": 0,
+          "b": 1680,
+          "draw": 0
+        },
+        "10": {
+          "a": 0,
+          "b": 1320,
+          "draw": 0
+        },
+        "11": {
+          "a": 0,
+          "b": 960,
+          "draw": 0
+        },
+        "12": {
+          "a": 0,
+          "b": 672,
+          "draw": 0
+        },
+        "13": {
+          "a": 0,
+          "b": 448,
+          "draw": 0
+        },
+        "14": {
+          "a": 0,
+          "b": 280,
+          "draw": 0
+        },
+        "15": {
+          "a": 0,
+          "b": 160,
+          "draw": 0
+        },
+        "16": {
+          "a": 0,
+          "b": 80,
+          "draw": 0
+        },
+        "17": {
+          "a": 0,
+          "b": 32,
+          "draw": 0
+        },
+        "18": {
+          "a": 0,
+          "b": 8,
+          "draw": 0
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 5
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 3
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 1,
+            "plies": 12
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 5
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": 1,
+            "plies": 16
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 7
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": 1,
+            "plies": 16
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 9
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": 1,
+            "plies": 18
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 13
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": 1,
+            "plies": 18
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 17
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": 1,
+            "plies": 20
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 17
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": 1,
+            "plies": 20
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 19
+          }
+        }
+      ]
+    },
+    {
+      "a": "shield",
+      "b": "knight",
+      "states": 237600,
+      "edges": 4813240,
+      "seconds": 0.299,
+      "all": {
+        "a": 0,
+        "b": 19800,
+        "draw": 0
+      },
+      "aligned": {
+        "a": 0,
+        "b": 3600,
+        "draw": 0
+      },
+      "first": {
+        "win": 9900,
+        "loss": 9900,
+        "draw": 0
+      },
+      "byDistance": {
+        "1": {
+          "a": 0,
+          "b": 720,
+          "draw": 0
+        },
+        "2": {
+          "a": 0,
+          "b": 1288,
+          "draw": 0
+        },
+        "3": {
+          "a": 0,
+          "b": 1712,
+          "draw": 0
+        },
+        "4": {
+          "a": 0,
+          "b": 2000,
+          "draw": 0
+        },
+        "5": {
+          "a": 0,
+          "b": 2160,
+          "draw": 0
+        },
+        "6": {
+          "a": 0,
+          "b": 2200,
+          "draw": 0
+        },
+        "7": {
+          "a": 0,
+          "b": 2128,
+          "draw": 0
+        },
+        "8": {
+          "a": 0,
+          "b": 1952,
+          "draw": 0
+        },
+        "9": {
+          "a": 0,
+          "b": 1680,
+          "draw": 0
+        },
+        "10": {
+          "a": 0,
+          "b": 1320,
+          "draw": 0
+        },
+        "11": {
+          "a": 0,
+          "b": 960,
+          "draw": 0
+        },
+        "12": {
+          "a": 0,
+          "b": 672,
+          "draw": 0
+        },
+        "13": {
+          "a": 0,
+          "b": 448,
+          "draw": 0
+        },
+        "14": {
+          "a": 0,
+          "b": 280,
+          "draw": 0
+        },
+        "15": {
+          "a": 0,
+          "b": 160,
+          "draw": 0
+        },
+        "16": {
+          "a": 0,
+          "b": 80,
+          "draw": 0
+        },
+        "17": {
+          "a": 0,
+          "b": 32,
+          "draw": 0
+        },
+        "18": {
+          "a": 0,
+          "b": 8,
+          "draw": 0
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 1,
+            "plies": 4
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": 1,
+            "plies": 6
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 3
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 1,
+            "plies": 6
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 3
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": 1,
+            "plies": 8
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 5
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": 1,
+            "plies": 8
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 5
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": 1,
+            "plies": 10
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 7
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": 1,
+            "plies": 10
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 7
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": 1,
+            "plies": 12
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 9
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": 1,
+            "plies": 12
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 9
+          }
+        }
+      ]
+    },
+    {
+      "a": "shield",
+      "b": "archer",
+      "states": 158400,
+      "edges": 1754272,
+      "seconds": 0.137,
+      "all": {
+        "a": 11488,
+        "b": 0,
+        "draw": 8312
+      },
+      "aligned": {
+        "a": 1400,
+        "b": 0,
+        "draw": 2200
+      },
+      "first": {
+        "win": 7420,
+        "loss": 4068,
+        "draw": 8312
+      },
+      "byDistance": {
+        "1": {
+          "a": 720,
+          "b": 0,
+          "draw": 0
+        },
+        "2": {
+          "a": 968,
+          "b": 0,
+          "draw": 320
+        },
+        "3": {
+          "a": 1432,
+          "b": 0,
+          "draw": 280
+        },
+        "4": {
+          "a": 1128,
+          "b": 0,
+          "draw": 872
+        },
+        "5": {
+          "a": 1440,
+          "b": 0,
+          "draw": 720
+        },
+        "6": {
+          "a": 912,
+          "b": 0,
+          "draw": 1288
+        },
+        "7": {
+          "a": 1128,
+          "b": 0,
+          "draw": 1000
+        },
+        "8": {
+          "a": 688,
+          "b": 0,
+          "draw": 1264
+        },
+        "9": {
+          "a": 824,
+          "b": 0,
+          "draw": 856
+        },
+        "10": {
+          "a": 496,
+          "b": 0,
+          "draw": 824
+        },
+        "11": {
+          "a": 568,
+          "b": 0,
+          "draw": 392
+        },
+        "12": {
+          "a": 336,
+          "b": 0,
+          "draw": 336
+        },
+        "13": {
+          "a": 360,
+          "b": 0,
+          "draw": 88
+        },
+        "14": {
+          "a": 208,
+          "b": 0,
+          "draw": 72
+        },
+        "15": {
+          "a": 160,
+          "b": 0,
+          "draw": 0
+        },
+        "16": {
+          "a": 80,
+          "b": 0,
+          "draw": 0
+        },
+        "17": {
+          "a": 32,
+          "b": 0,
+          "draw": 0
+        },
+        "18": {
+          "a": 8,
+          "b": 0,
+          "draw": 0
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 40
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": 0,
+            "plies": 27
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 0,
+            "plies": 39
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        }
+      ]
+    },
+    {
+      "a": "shield",
+      "b": "mage",
+      "states": 158400,
+      "edges": 1747008,
+      "seconds": 0.146,
+      "all": {
+        "a": 19480,
+        "b": 0,
+        "draw": 320
+      },
+      "aligned": {
+        "a": 3280,
+        "b": 0,
+        "draw": 320
+      },
+      "first": {
+        "win": 9900,
+        "loss": 9580,
+        "draw": 320
+      },
+      "byDistance": {
+        "1": {
+          "a": 720,
+          "b": 0,
+          "draw": 0
+        },
+        "2": {
+          "a": 968,
+          "b": 0,
+          "draw": 320
+        },
+        "3": {
+          "a": 1712,
+          "b": 0,
+          "draw": 0
+        },
+        "4": {
+          "a": 2000,
+          "b": 0,
+          "draw": 0
+        },
+        "5": {
+          "a": 2160,
+          "b": 0,
+          "draw": 0
+        },
+        "6": {
+          "a": 2200,
+          "b": 0,
+          "draw": 0
+        },
+        "7": {
+          "a": 2128,
+          "b": 0,
+          "draw": 0
+        },
+        "8": {
+          "a": 1952,
+          "b": 0,
+          "draw": 0
+        },
+        "9": {
+          "a": 1680,
+          "b": 0,
+          "draw": 0
+        },
+        "10": {
+          "a": 1320,
+          "b": 0,
+          "draw": 0
+        },
+        "11": {
+          "a": 960,
+          "b": 0,
+          "draw": 0
+        },
+        "12": {
+          "a": 672,
+          "b": 0,
+          "draw": 0
+        },
+        "13": {
+          "a": 448,
+          "b": 0,
+          "draw": 0
+        },
+        "14": {
+          "a": 280,
+          "b": 0,
+          "draw": 0
+        },
+        "15": {
+          "a": 160,
+          "b": 0,
+          "draw": 0
+        },
+        "16": {
+          "a": 80,
+          "b": 0,
+          "draw": 0
+        },
+        "17": {
+          "a": 32,
+          "b": 0,
+          "draw": 0
+        },
+        "18": {
+          "a": 8,
+          "b": 0,
+          "draw": 0
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 40
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": 0,
+            "plies": 27
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 0,
+            "plies": 39
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 40
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": 0,
+            "plies": 39
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 40
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": 0,
+            "plies": 39
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 40
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": 0,
+            "plies": 39
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 40
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": 0,
+            "plies": 39
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 40
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": 0,
+            "plies": 39
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 40
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": 0,
+            "plies": 39
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 40
+          }
+        }
+      ]
+    },
+    {
+      "a": "soldier",
+      "b": "knight",
+      "states": 118800,
+      "edges": 2909872,
+      "seconds": 0.16,
+      "all": {
+        "a": 680,
+        "b": 19120,
+        "draw": 0
+      },
+      "aligned": {
+        "a": 680,
+        "b": 2920,
+        "draw": 0
+      },
+      "first": {
+        "win": 10580,
+        "loss": 9220,
+        "draw": 0
+      },
+      "byDistance": {
+        "1": {
+          "a": 360,
+          "b": 360,
+          "draw": 0
+        },
+        "2": {
+          "a": 320,
+          "b": 968,
+          "draw": 0
+        },
+        "3": {
+          "a": 0,
+          "b": 1712,
+          "draw": 0
+        },
+        "4": {
+          "a": 0,
+          "b": 2000,
+          "draw": 0
+        },
+        "5": {
+          "a": 0,
+          "b": 2160,
+          "draw": 0
+        },
+        "6": {
+          "a": 0,
+          "b": 2200,
+          "draw": 0
+        },
+        "7": {
+          "a": 0,
+          "b": 2128,
+          "draw": 0
+        },
+        "8": {
+          "a": 0,
+          "b": 1952,
+          "draw": 0
+        },
+        "9": {
+          "a": 0,
+          "b": 1680,
+          "draw": 0
+        },
+        "10": {
+          "a": 0,
+          "b": 1320,
+          "draw": 0
+        },
+        "11": {
+          "a": 0,
+          "b": 960,
+          "draw": 0
+        },
+        "12": {
+          "a": 0,
+          "b": 672,
+          "draw": 0
+        },
+        "13": {
+          "a": 0,
+          "b": 448,
+          "draw": 0
+        },
+        "14": {
+          "a": 0,
+          "b": 280,
+          "draw": 0
+        },
+        "15": {
+          "a": 0,
+          "b": 160,
+          "draw": 0
+        },
+        "16": {
+          "a": 0,
+          "b": 80,
+          "draw": 0
+        },
+        "17": {
+          "a": 0,
+          "b": 32,
+          "draw": 0
+        },
+        "18": {
+          "a": 0,
+          "b": 8,
+          "draw": 0
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 1,
+            "plies": 10
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": 1,
+            "plies": 10
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 3
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": 1,
+            "plies": 10
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 7
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": 1,
+            "plies": 12
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 9
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": 1,
+            "plies": 12
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 11
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": 1,
+            "plies": 12
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 11
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": 1,
+            "plies": 14
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 11
+          }
+        }
+      ]
+    },
+    {
+      "a": "soldier",
+      "b": "archer",
+      "states": 79200,
+      "edges": 1211248,
+      "seconds": 0.081,
+      "all": {
+        "a": 18840,
+        "b": 960,
+        "draw": 0
+      },
+      "aligned": {
+        "a": 2640,
+        "b": 960,
+        "draw": 0
+      },
+      "first": {
+        "win": 10860,
+        "loss": 8940,
+        "draw": 0
+      },
+      "byDistance": {
+        "1": {
+          "a": 360,
+          "b": 360,
+          "draw": 0
+        },
+        "2": {
+          "a": 968,
+          "b": 320,
+          "draw": 0
+        },
+        "3": {
+          "a": 1432,
+          "b": 280,
+          "draw": 0
+        },
+        "4": {
+          "a": 2000,
+          "b": 0,
+          "draw": 0
+        },
+        "5": {
+          "a": 2160,
+          "b": 0,
+          "draw": 0
+        },
+        "6": {
+          "a": 2200,
+          "b": 0,
+          "draw": 0
+        },
+        "7": {
+          "a": 2128,
+          "b": 0,
+          "draw": 0
+        },
+        "8": {
+          "a": 1952,
+          "b": 0,
+          "draw": 0
+        },
+        "9": {
+          "a": 1680,
+          "b": 0,
+          "draw": 0
+        },
+        "10": {
+          "a": 1320,
+          "b": 0,
+          "draw": 0
+        },
+        "11": {
+          "a": 960,
+          "b": 0,
+          "draw": 0
+        },
+        "12": {
+          "a": 672,
+          "b": 0,
+          "draw": 0
+        },
+        "13": {
+          "a": 448,
+          "b": 0,
+          "draw": 0
+        },
+        "14": {
+          "a": 280,
+          "b": 0,
+          "draw": 0
+        },
+        "15": {
+          "a": 160,
+          "b": 0,
+          "draw": 0
+        },
+        "16": {
+          "a": 80,
+          "b": 0,
+          "draw": 0
+        },
+        "17": {
+          "a": 32,
+          "b": 0,
+          "draw": 0
+        },
+        "18": {
+          "a": 8,
+          "b": 0,
+          "draw": 0
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": 0,
+            "plies": 9
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": 0,
+            "plies": 11
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": 0,
+            "plies": 15
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": 0,
+            "plies": 13
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": 0,
+            "plies": 13
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": 0,
+            "plies": 13
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 14
+          }
+        }
+      ]
+    },
+    {
+      "a": "soldier",
+      "b": "mage",
+      "states": 79200,
+      "edges": 1209200,
+      "seconds": 0.09,
+      "all": {
+        "a": 19120,
+        "b": 680,
+        "draw": 0
+      },
+      "aligned": {
+        "a": 2920,
+        "b": 680,
+        "draw": 0
+      },
+      "first": {
+        "win": 10580,
+        "loss": 9220,
+        "draw": 0
+      },
+      "byDistance": {
+        "1": {
+          "a": 360,
+          "b": 360,
+          "draw": 0
+        },
+        "2": {
+          "a": 968,
+          "b": 320,
+          "draw": 0
+        },
+        "3": {
+          "a": 1712,
+          "b": 0,
+          "draw": 0
+        },
+        "4": {
+          "a": 2000,
+          "b": 0,
+          "draw": 0
+        },
+        "5": {
+          "a": 2160,
+          "b": 0,
+          "draw": 0
+        },
+        "6": {
+          "a": 2200,
+          "b": 0,
+          "draw": 0
+        },
+        "7": {
+          "a": 2128,
+          "b": 0,
+          "draw": 0
+        },
+        "8": {
+          "a": 1952,
+          "b": 0,
+          "draw": 0
+        },
+        "9": {
+          "a": 1680,
+          "b": 0,
+          "draw": 0
+        },
+        "10": {
+          "a": 1320,
+          "b": 0,
+          "draw": 0
+        },
+        "11": {
+          "a": 960,
+          "b": 0,
+          "draw": 0
+        },
+        "12": {
+          "a": 672,
+          "b": 0,
+          "draw": 0
+        },
+        "13": {
+          "a": 448,
+          "b": 0,
+          "draw": 0
+        },
+        "14": {
+          "a": 280,
+          "b": 0,
+          "draw": 0
+        },
+        "15": {
+          "a": 160,
+          "b": 0,
+          "draw": 0
+        },
+        "16": {
+          "a": 80,
+          "b": 0,
+          "draw": 0
+        },
+        "17": {
+          "a": 32,
+          "b": 0,
+          "draw": 0
+        },
+        "18": {
+          "a": 8,
+          "b": 0,
+          "draw": 0
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 14
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": 0,
+            "plies": 9
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": 0,
+            "plies": 11
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": 0,
+            "plies": 15
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": 0,
+            "plies": 13
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": 0,
+            "plies": 13
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 16
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": 0,
+            "plies": 13
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 14
+          }
+        }
+      ]
+    },
+    {
+      "a": "knight",
+      "b": "archer",
+      "states": 118800,
+      "edges": 2404560,
+      "seconds": 0.141,
+      "all": {
+        "a": 19800,
+        "b": 0,
+        "draw": 0
+      },
+      "aligned": {
+        "a": 3600,
+        "b": 0,
+        "draw": 0
+      },
+      "first": {
+        "win": 9900,
+        "loss": 9900,
+        "draw": 0
+      },
+      "byDistance": {
+        "1": {
+          "a": 720,
+          "b": 0,
+          "draw": 0
+        },
+        "2": {
+          "a": 1288,
+          "b": 0,
+          "draw": 0
+        },
+        "3": {
+          "a": 1712,
+          "b": 0,
+          "draw": 0
+        },
+        "4": {
+          "a": 2000,
+          "b": 0,
+          "draw": 0
+        },
+        "5": {
+          "a": 2160,
+          "b": 0,
+          "draw": 0
+        },
+        "6": {
+          "a": 2200,
+          "b": 0,
+          "draw": 0
+        },
+        "7": {
+          "a": 2128,
+          "b": 0,
+          "draw": 0
+        },
+        "8": {
+          "a": 1952,
+          "b": 0,
+          "draw": 0
+        },
+        "9": {
+          "a": 1680,
+          "b": 0,
+          "draw": 0
+        },
+        "10": {
+          "a": 1320,
+          "b": 0,
+          "draw": 0
+        },
+        "11": {
+          "a": 960,
+          "b": 0,
+          "draw": 0
+        },
+        "12": {
+          "a": 672,
+          "b": 0,
+          "draw": 0
+        },
+        "13": {
+          "a": 448,
+          "b": 0,
+          "draw": 0
+        },
+        "14": {
+          "a": 280,
+          "b": 0,
+          "draw": 0
+        },
+        "15": {
+          "a": 160,
+          "b": 0,
+          "draw": 0
+        },
+        "16": {
+          "a": 80,
+          "b": 0,
+          "draw": 0
+        },
+        "17": {
+          "a": 32,
+          "b": 0,
+          "draw": 0
+        },
+        "18": {
+          "a": 8,
+          "b": 0,
+          "draw": 0
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 2
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 4
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 4
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": 0,
+            "plies": 3
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 6
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": 0,
+            "plies": 3
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 6
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": 0,
+            "plies": 5
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 8
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": 0,
+            "plies": 5
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 8
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": 0,
+            "plies": 7
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 10
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": 0,
+            "plies": 7
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 10
+          }
+        }
+      ]
+    },
+    {
+      "a": "knight",
+      "b": "mage",
+      "states": 118800,
+      "edges": 2399904,
+      "seconds": 0.214,
+      "all": {
+        "a": 19800,
+        "b": 0,
+        "draw": 0
+      },
+      "aligned": {
+        "a": 3600,
+        "b": 0,
+        "draw": 0
+      },
+      "first": {
+        "win": 9900,
+        "loss": 9900,
+        "draw": 0
+      },
+      "byDistance": {
+        "1": {
+          "a": 720,
+          "b": 0,
+          "draw": 0
+        },
+        "2": {
+          "a": 1288,
+          "b": 0,
+          "draw": 0
+        },
+        "3": {
+          "a": 1712,
+          "b": 0,
+          "draw": 0
+        },
+        "4": {
+          "a": 2000,
+          "b": 0,
+          "draw": 0
+        },
+        "5": {
+          "a": 2160,
+          "b": 0,
+          "draw": 0
+        },
+        "6": {
+          "a": 2200,
+          "b": 0,
+          "draw": 0
+        },
+        "7": {
+          "a": 2128,
+          "b": 0,
+          "draw": 0
+        },
+        "8": {
+          "a": 1952,
+          "b": 0,
+          "draw": 0
+        },
+        "9": {
+          "a": 1680,
+          "b": 0,
+          "draw": 0
+        },
+        "10": {
+          "a": 1320,
+          "b": 0,
+          "draw": 0
+        },
+        "11": {
+          "a": 960,
+          "b": 0,
+          "draw": 0
+        },
+        "12": {
+          "a": 672,
+          "b": 0,
+          "draw": 0
+        },
+        "13": {
+          "a": 448,
+          "b": 0,
+          "draw": 0
+        },
+        "14": {
+          "a": 280,
+          "b": 0,
+          "draw": 0
+        },
+        "15": {
+          "a": 160,
+          "b": 0,
+          "draw": 0
+        },
+        "16": {
+          "a": 80,
+          "b": 0,
+          "draw": 0
+        },
+        "17": {
+          "a": 32,
+          "b": 0,
+          "draw": 0
+        },
+        "18": {
+          "a": 8,
+          "b": 0,
+          "draw": 0
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 2
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 4
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 4
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": 0,
+            "plies": 3
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 6
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": 0,
+            "plies": 3
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 6
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": 0,
+            "plies": 5
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 8
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": 0,
+            "plies": 5
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 8
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": 0,
+            "plies": 7
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 10
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": 0,
+            "plies": 7
+          },
+          "bFirst": {
+            "winner": 0,
+            "plies": 10
+          }
+        }
+      ]
+    },
+    {
+      "a": "archer",
+      "b": "mage",
+      "states": 79200,
+      "edges": 874400,
+      "seconds": 0.068,
+      "all": {
+        "a": 1704,
+        "b": 680,
+        "draw": 17416
+      },
+      "aligned": {
+        "a": 1200,
+        "b": 680,
+        "draw": 1720
+      },
+      "first": {
+        "win": 2384,
+        "loss": 0,
+        "draw": 17416
+      },
+      "byDistance": {
+        "1": {
+          "a": 360,
+          "b": 360,
+          "draw": 0
+        },
+        "2": {
+          "a": 320,
+          "b": 320,
+          "draw": 648
+        },
+        "3": {
+          "a": 280,
+          "b": 0,
+          "draw": 1432
+        },
+        "4": {
+          "a": 744,
+          "b": 0,
+          "draw": 1256
+        },
+        "5": {
+          "a": 0,
+          "b": 0,
+          "draw": 2160
+        },
+        "6": {
+          "a": 0,
+          "b": 0,
+          "draw": 2200
+        },
+        "7": {
+          "a": 0,
+          "b": 0,
+          "draw": 2128
+        },
+        "8": {
+          "a": 0,
+          "b": 0,
+          "draw": 1952
+        },
+        "9": {
+          "a": 0,
+          "b": 0,
+          "draw": 1680
+        },
+        "10": {
+          "a": 0,
+          "b": 0,
+          "draw": 1320
+        },
+        "11": {
+          "a": 0,
+          "b": 0,
+          "draw": 960
+        },
+        "12": {
+          "a": 0,
+          "b": 0,
+          "draw": 672
+        },
+        "13": {
+          "a": 0,
+          "b": 0,
+          "draw": 448
+        },
+        "14": {
+          "a": 0,
+          "b": 0,
+          "draw": 280
+        },
+        "15": {
+          "a": 0,
+          "b": 0,
+          "draw": 160
+        },
+        "16": {
+          "a": 0,
+          "b": 0,
+          "draw": 80
+        },
+        "17": {
+          "a": 0,
+          "b": 0,
+          "draw": 32
+        },
+        "18": {
+          "a": 0,
+          "b": 0,
+          "draw": 8
+        }
+      },
+      "samples": [
+        {
+          "distance": 1,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 2,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": 1,
+            "plies": 1
+          }
+        },
+        {
+          "distance": 3,
+          "aFirst": {
+            "winner": 0,
+            "plies": 1
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 4,
+          "aFirst": {
+            "winner": 0,
+            "plies": 17
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 5,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 6,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 7,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 8,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        },
+        {
+          "distance": 9,
+          "aFirst": {
+            "winner": null,
+            "plies": null
+          },
+          "bFirst": {
+            "winner": null,
+            "plies": null
+          }
+        }
+      ]
+    }
+  ]
+}

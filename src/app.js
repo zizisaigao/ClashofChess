@@ -21,7 +21,7 @@
       if (!raw) return;
       const data = JSON.parse(raw); game = E.validateState(data.game);
       if (data.settings) settings = { handoff: data.settings.handoff !== false, autoflip: data.settings.autoflip === true };
-      if (data.game.version === 1) toast('已升级旧存档：每回合可出兵 1 枚，并让所有原有己方棋子各行动一次');
+      if (data.game.rules !== game.rules) toast('已升级至 v0.4：骑士最多 2 血，弓箭手与技能数值已调整，详情见玩法说明');
       else if (game.ply > 1 || game.pieces.length) toast('已恢复对局，包括本回合的出兵和行动记录');
     } catch (_) { toast('上次存档无法读取，已开启空棋盘；可以手动导入有效存档。'); }
   }
@@ -140,7 +140,7 @@
     if (!piece) {
       $('piece-details').innerHTML = `<div class="empty-inspector"><div class="empty-symbol" aria-hidden="true">↗</div>${deploying ? `正在部署${E.UNITS[deploying].name}。点击${E.label(game.turn)}底边任意空格。` : '点击棋盘上的己方棋子，规划移动与攻击。也可以在出兵区选择新棋子。'}<br><br>白色隔间＝剩余血量<br>黑色隔间＝已损失血量</div>`; return;
     }
-    const unit = E.UNITS[piece.type], range = ready && ready.skill && piece.type === 'archer' ? 5 : unit.range;
+    const unit = E.UNITS[piece.type], range = ready && ready.skill && piece.type === 'archer' ? 6 : unit.range;
     $('piece-details').innerHTML = `<div class="piece-summary">${P.svg(piece.type, piece.hp, piece.side)}<div><strong>${unit.name}</strong><p>${E.label(piece.side)} · ${E.coord(piece.x, piece.y)}${piece.guard ? ' · 壁垒生效中' : ''}</p></div></div><div class="piece-stats"><span><b>${piece.hp}<small>/${unit.hp}</small></b>剩余血量</span><span><b>${ready ? ready.remaining : unit.ap}</b>${ready ? '剩余行动力' : '行动力'}</span><span><b>${range}</b>射程</span></div>${!ready ? `<p class="hint">${unit.skill}：${unit.description}</p>` : ''}`;
     if (!ready) {
       if (piece.side === game.turn && !game.outcome) $('piece-details').innerHTML += `<p class="activity-note">${piece.id === game.turnState.deployedId ? '这是本回合的新兵，己方下回合才能行动。' : '这枚棋子本回合已经行动，己方下回合恢复行动力。'}请选择其他可动棋子，或结束回合。</p>`;

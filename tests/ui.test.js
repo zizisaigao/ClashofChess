@@ -74,12 +74,12 @@ test('UI deployment uses one allowance and only end-turn opens handoff', () => {
 test('UI movement and skill previews are cancellable and only confirmed actions persist', () => {
   const h = mount(fixture([['knight', 'blue', 0, 0]]));
   h.cell(0, 0).click(); h.get('skill').click(); h.cell(0, 5).click();
-  assert.equal(h.saved().pieces[0].y, 0); assert.equal(h.saved().pieces[0].hp, 3);
-  assert.ok(h.get('piece-details').innerHTML.includes('剩余2血'));
-  h.get('cancel').click(); assert.equal(h.saved().pieces[0].hp, 3);
+  assert.equal(h.saved().pieces[0].y, 0); assert.equal(h.saved().pieces[0].hp, 2);
+  assert.ok(h.get('piece-details').innerHTML.includes('剩余1血'));
+  h.get('cancel').click(); assert.equal(h.saved().pieces[0].hp, 2);
   h.cell(0, 0).click(); h.get('skill').click(); h.cell(0, 5).click(); h.get('finish').click();
-  assert.equal(h.saved().pieces[0].y, 5); assert.equal(h.saved().pieces[0].hp, 2); assert.equal(h.saved().turn, 'blue');
-  h.get('undo').click(); assert.equal(h.saved().pieces[0].y, 0); assert.equal(h.saved().pieces[0].hp, 3);
+  assert.equal(h.saved().pieces[0].y, 5); assert.equal(h.saved().pieces[0].hp, 1); assert.equal(h.saved().turn, 'blue');
+  h.get('undo').click(); assert.equal(h.saved().pieces[0].y, 0); assert.equal(h.saved().pieces[0].hp, 2);
 });
 test('UI clicking enemy target commits damage and removes a defeated piece', () => {
   const h = mount(fixture([['archer', 'blue', 0, 0], ['mage', 'red', 0, 3]]));
